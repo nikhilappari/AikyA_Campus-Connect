@@ -4,6 +4,7 @@ async function run() {
   process.env.VITE_API_URL = "http://127.0.0.1:54999/api"; // Intercepted fixtures only; override any local .env.
   const { createServer } = await import("vite");
   const vite = await createServer({ root: path.resolve(__dirname, ".."), server: { host: "127.0.0.1", port: 0 }, logLevel: "error", clearScreen: false });
+  const artifacts = path.resolve(process.env.AIKYA_TEST_ARTIFACTS_DIR || path.join(__dirname, "../../docs/artifacts"));
   let browser;
   try {
     await vite.listen(); const origin = `http://127.0.0.1:${vite.httpServer.address().port}`;
@@ -41,8 +42,8 @@ async function run() {
     for (const selector of [".ai-fab", ".emergency-fab"]) {
       const button = await page.locator(selector).boundingBox(); assert.ok(button.y + button.height <= dock.y, "Floating controls must not cover mobile navigation");
     }
-    await fs.mkdir(path.resolve(__dirname, "../../docs/artifacts"), { recursive: true });
-    await page.screenshot({ path: path.resolve(__dirname, "../../docs/artifacts/notifications-mobile.png"), fullPage: true });
+    await fs.mkdir(artifacts, { recursive: true });
+    await page.screenshot({ path: path.join(artifacts, "notifications-mobile.png"), fullPage: true });
     await page.evaluate(() => localStorage.setItem("aikya_token", "synthetic-test-token"));
     await page.goto(origin + "/admin"); await page.getByRole("button", { name: "Announcements", exact: true }).click();
     await page.getByLabel("Title", { exact: true }).fill("Synthetic new announcement");

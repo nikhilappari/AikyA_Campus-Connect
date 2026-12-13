@@ -1,8 +1,10 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Clock, UserRound } from "lucide-react";
+import { api } from "../api/client.js";
+import { Clock, UserRound, Bus } from "lucide-react";
 import { useUniverse } from "../lib/useUniverse.js";
-import { PageHeader, EmptyState, SkeletonGrid, StatusBadge } from "../components/ui.jsx";
-import LiveBusTracking from "../components/LiveBusTracking.jsx";
+import { PageHeader, EmptyState, SkeletonGrid, StatusBadge } from "../components/common/ui.jsx";
+import LiveBusTracking from "../components/maps/LiveBusTracking.jsx";
 
 export default function Buses() {
   const { data, loading } = useUniverse(["buses"]);

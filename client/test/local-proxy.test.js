@@ -14,7 +14,7 @@ test("real Vite proxy loads all five Express collections and reports backend out
     await vite.listen();
     const origin = `http://127.0.0.1:${vite.httpServer.address().port}`;
     process.env.CLIENT_ORIGIN = origin;
-    const { createApp } = require("../../server/src/server");
+    const { createApp } = require("../../server/src/app");
     const { memoryModel } = require("../../server/test-support/memoryModels");
     const models = Object.fromEntries(["Faculty", "Department", "PointOfInterest", "BusRoute", "Event"].map(name => [name, memoryModel(name)]));
     await models.Faculty.create({ name: "Synthetic proxy faculty" });

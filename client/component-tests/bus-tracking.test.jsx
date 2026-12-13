@@ -1,19 +1,10 @@
 import React from "react";
-import {
-  render,
-  screen,
-  fireEvent,
-  waitFor,
-  cleanup,
-  act,
-} from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, cleanup, act } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import LiveBusTracking, {
-  visibleBus,
-} from "../src/components/LiveBusTracking.jsx";
+import LiveBusTracking, { visibleBus } from "../src/components/maps/LiveBusTracking.jsx";
 import DriverTracking from "../src/pages/DriverTracking.jsx";
 import Buses from "../src/pages/Buses.jsx";
-import BusTrackingAdmin from "../src/components/BusTrackingAdmin.jsx";
+import BusTrackingAdmin from "../src/components/buses/BusTrackingAdmin.jsx";
 import { api } from "../src/api/client.js";
 let mockSimulationAllowed = false,
   callbacks;
@@ -22,15 +13,13 @@ jest.mock("../src/lib/trackingConfig.js", () => ({
     return mockSimulationAllowed;
   },
 }));
-jest.mock("../src/components/BusTrackingMap.jsx", () => ({
+jest.mock("../src/components/maps/BusTrackingMap.jsx", () => ({
   __esModule: true,
   default: ({ buses }) => (
     <div role="region" aria-label="Authorized bus locations map">
       {buses
         .filter((bus) => bus.location)
-        .map((bus) => (
-          <span key={bus.busId}>{bus.routeNumber} marker</span>
-        ))}
+        .map((bus) => <span key={bus.busId}>{bus.routeNumber} marker</span>) }
     </div>
   ),
 }));
@@ -84,6 +73,7 @@ const position = (accuracy) => ({
 const trip = () => ({
   _id: "000000000000000000000002",
   busId: "000000000000000000000001",
+  startedAt: new Date().toISOString(),
   expiresAt: new Date(Date.now() + 3600000).toISOString(),
 });
 beforeEach(() => {
@@ -265,6 +255,31 @@ test("driver GPS is off before explicit consent and Stops clear the watch and en
   expect(navigator.geolocation.clearWatch).toHaveBeenCalledWith(42);
   expect(screen.getByRole("checkbox").checked).toBe(false);
 });
+test("a cached fix from before trip consent is skipped without delaying a fresh fix", async () => {
+  jest.useFakeTimers();
+  const beforeTrip = { ...position(15), timestamp: Date.now() - 1000 };
+  await start();
+  await act(async () => { callbacks.success(beforeTrip); });
+  expect(api.sendBusLocation).not.toHaveBeenCalled();
+  await act(async () => { callbacks.success(position(15)); });
+  expect(api.sendBusLocation).toHaveBeenCalledTimes(1);
+});
+
+test("a rejected upload does not discard a newer fix received while it was pending", async () => {
+  jest.useFakeTimers();
+  let rejectUpload;
+  api.sendBusLocation.mockImplementationOnce(() => new Promise((_resolve, reject) => { rejectUpload = reject; }));
+  await start();
+  await act(async () => { callbacks.success(position(15)); });
+  await act(async () => { jest.advanceTimersByTime(1000); });
+  const fresh = { ...position(15), coords: { latitude: 17.00001, longitude: 82, accuracy: 15 } };
+  await act(async () => { callbacks.success(fresh); });
+  await act(async () => { rejectUpload(Object.assign(new Error("Synthetic rejected fix"), { status: 400 })); });
+  await act(async () => { jest.advanceTimersByTime(11000); });
+  expect(api.sendBusLocation).toHaveBeenCalledTimes(2);
+  expect(api.sendBusLocation.mock.calls[1][1].latitude).toBe(17.00001);
+});
+
 test("permission denial stops sharing and weak accuracy is never uploaded", async () => {
   await start();
   await act(async () => {

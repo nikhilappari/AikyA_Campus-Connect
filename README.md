@@ -26,17 +26,13 @@ git clone https://github.com/rokhiya-hub/AikyA_Campus-Connect.git
 cd AikyA_Campus-Connect
 ```
 
-Run commands from the directory containing `client/` and `server/`. There is no
-root npm workspace or root package.json.
+Run commands from the directory containing `client/` and `server/`. The root
+package provides convenience commands for both packages; it is not an npm workspace.
 
 ## Install and configure
 
 ```sh
-cd client
-npm ci
-cd ../server
-npm ci
-cd ..
+npm run install:all
 ```
 
 Copy the examples without overwriting existing `.env` files. In PowerShell,
@@ -95,19 +91,15 @@ The backend loads `.env` relative to its working directory, so start it from
 
 ## Run locally
 
-Terminal 1:
+From the project root (the directory containing `client/` and `server/`), start both servers:
 
 ```sh
-cd server
 npm run dev
 ```
 
-Terminal 2:
-
-```sh
-cd client
-npm run dev
-```
+The terminal labels output from the frontend and backend. Press **Ctrl+C** to stop
+both. You can still run either independently with `npm run dev:client` or
+`npm run dev:server`.
 
 Open the URL Vite prints (normally `http://localhost:5173`). If Vite selects a
 different port, update `CLIENT_ORIGIN` to match. The API health route is
@@ -121,9 +113,11 @@ AikyA/
 ├── client/
 │   ├── src/pages/       # Dashboard, landing, map, directories, admin
 │   ├── src/components/  # Leaflet/layout maps, AI chat, search, CRUD, faculty portal
-│   ├── src/context/     # Auth, theme and toast providers
+│   ├── src/app/         # Entry point, routes, shared layout, providers and styles
 │   └── src/lib/         # Collection cache, favorites and map utilities
 ├── server/
+│   ├── src/app.js       # Injectable Express app factory (no startup side effects)
+│   ├── src/server.js    # Environment, database connection and server lifecycle
 │   ├── src/config/      # MongoDB connection using system DNS
 │   ├── src/routes/      # CRUD, faculty self-service, auth, chat and analytics
 │   ├── src/models/      # Department, Faculty, PointOfInterest, BusRoute, Event, QueryLog
@@ -133,17 +127,31 @@ AikyA/
 ```
 
 The frontend uses React 18, Vite 5, React Router 6, Framer Motion, Lucide,
-Leaflet, and custom CSS in `client/src/App.css`. Tailwind is not installed.
+Leaflet, and custom CSS in `client/src/app/styles/App.css`. Tailwind is not installed.
 The server uses CommonJS, Express 4, Mongoose 8, bcrypt, JWTs, and the OpenAI SDK.
 
 | URL | Page |
 | --- | --- |
 | `/` | Dashboard |
 | `/home` | Landing page |
-| `/map` | Leaflet map and image-based campus layout |
+| `/map` | Satellite/street map without campus pins and image-based campus layout |
 | `/faculty`, `/departments` | Academic directories |
 | `/canteen`, `/hostels`, `/buses`, `/events` | Campus information |
 | `/admin` | Admin sign-in/CRUD or faculty self-service portal, based on role |
+
+The campus map uses Leaflet with OpenStreetMap streets by default and an Esri satellite toggle, centered at `17.091332, 82.068953` (zoom 18). The bundled published OSM layout supplies clickable building outlines, courtyards, roads, paths and place labels. Search, Browse places and category filters include both OSM places and campus directory records, with their sources identified. Mapped features remain available if tiles or the campus API fail. Unique exact-name matches (ignoring spaces, punctuation and case) combine directory details with OSM map positions and keep existing directory links. Unmatched unverified directory coordinates are not used to position destinations; their records remain searchable with a location-unconfirmed label. No map API key is required. GPS is opt-in. Navigation now uses A* shortest-path routing over a graph built from the published roads and footpaths, with turn instructions and estimated walking distance/time. The separate Campus Layout illustration remains available. Both map tabs have a **Full screen** button, with a browser-window fallback when native fullscreen is unavailable. Use **Exit full screen** or Escape to return.
+
+The map now requests `GET /api/map/layout` on mount, every minute while visible, when connectivity returns, and when **Refresh places** is clicked. The server downloads published OpenStreetMap geometry through Overpass, shares concurrent requests, caches successful results for 15 minutes, and backs off for one minute on failures. Provider requests time out after 12 seconds and responses are limited to 5 MiB. A failed update retains the last successful geometry; a cold server outage returns 503 with `Retry-After`, and the browser keeps the bundled snapshot. Download time and fallback state are visible. Updates reflect published map edits, not live satellite imagery or current shop opening status.
+
+No key is required for the default public Overpass endpoint. For an authorized hosted or self-hosted provider, set `CAMPUS_MAP_OVERPASS_URL` to its HTTPS interpreter URL in `server/.env`. This is server-only; the URL and any provider token are not exposed to browsers. Public Overpass availability is best-effort. The public endpoint rejected requests from the development environment during verification; successful refreshes and outage recovery were tested with controlled provider responses. Deployments with the same restriction need their own authorized provider. Caches are per process; larger deployments should share a cache or use a provider sized for their traffic.
+
+**My location** starts continuous browser GPS updates; **Stop live location** clears the watch and map position. GPS stops on unmount, denial or invalid/stale fixes, and is never sent to the map provider or stored on the server. HTTPS or localhost and browser permission are required. Directions recalculate along the mapped path network as GPS updates arrive. Choose a mapped starting place or the main-gate reference, enable **Avoid mapped steps**, inspect **Show path nodes**, or minimize directions to see the full route. The route ends on a nearby path; building entrances and indoor paths are not inferred.
+
+`client/src/data/campus-directory.json` makes the 29 food/shop master-list entries and three additional published listings searchable even when the directory API is unavailable. It records sources, does not supply guessed coordinates, and does not claim current opening/menu availability. Existing database records take precedence by normalized exact name. See [map sources and coverage](docs/CAMPUS_MAP_SOURCES.md).
+
+`client/src/data/campus-osm.json` remains the offline geometry fallback. Refresh this bundled snapshot from the repository root with `python3 client/scripts/import-campus-osm.py`, review the data change, and rebuild/redeploy. The Python 3 importer preserves multipolygon holes, excludes contributor account metadata and replaces the snapshot only after successful conversion. It does not edit OSM or the application database. Unpublished OSM editor changes cannot be imported.
+
+Map data is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), licensed under ODbL; attribution is displayed on both basemaps. Follow the [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/) when deploying. Only viewport tiles are requested; the bundled geometry does not require visitor requests to the OSM editing API.
 
 Public API reads are under `/api/departments`, `/api/faculty`, `/api/poi`,
 `/api/buses`, and `/api/events`. Writes require an admin Bearer token.
@@ -188,12 +196,21 @@ floor, classroom, individual hostel-room, or warden models. The admin form does
 not expose every schema field (including menu-item editing and POI coordinates).
 Private hostel contact/occupancy details are omitted from public pages and AI
 context; authorized admins retain them in management views. Status flags are
-stored values rather than live telemetry. Map routes are
-straight-line estimates with generic steps, not verified walking/accessibility
-routes. AI escalation records a flag; it does not notify a department.
+stored values rather than live telemetry. Map routes follow published road/path geometry with estimated walking times;
+unmapped connections, entrances, current closures and step-free access are not verified. AI escalation records a flag; it does not notify a department.
 See [the code audit](docs/CODE_AUDIT.md) for confirmed gaps and recommendations.
 
 ## Build and checks
+
+From the project root, run `npm run verify` to execute client and server tests,
+build the client, parse backend source, and check that development bus fixtures
+are excluded from the production bundle. Use `npm run install:all` on a fresh
+checkout to install both packages from their lockfiles.
+
+The shared client layout lives in `client/src/app/AppShell.jsx`; nested routes
+keep navigation and chat state mounted when switching campus pages. The backend
+factory is exported from `server/src/app.js` for tests and embedded use;
+`server/src/server.js` retains its existing exports and remains the startup entry.
 
 ```sh
 cd client
@@ -211,7 +228,9 @@ server separately with your environment and database configuration.
 `npm test` runs the existing API-client checks plus React component tests.
 `npm run test:browser` performs a separate database-free headless browser smoke
 check with synthetic records; it defaults to an installed Microsoft Edge browser.
-It produces the labelled test screenshots in `docs/artifacts/`. This check does
+Set `AIKYA_TEST_BROWSER_CHANNEL=chromium` to use Playwright Chromium instead.
+It produces the labelled test screenshots in `docs/artifacts/`; set
+`AIKYA_TEST_ARTIFACTS_DIR` to write screenshots to a separate directory. This check does
 not use your configured database or an AI provider.
 
 ```sh

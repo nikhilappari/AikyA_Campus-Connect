@@ -17,7 +17,7 @@ async function run() {
   try {
     const hello = await mongoose.connection.db.admin().command({ hello: 1 });
     assert.ok(hello.setName, "An explicitly local replica set is required");
-    const { createApp } = require("../src/server");
+    const { createApp } = require("../src/app");
     const Bus = require("../src/models/BusRoute"),
       Trip = require("../src/models/BusTrip"),
       Device = require("../src/models/BusDevice"),

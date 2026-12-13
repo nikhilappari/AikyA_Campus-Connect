@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { MapPin, Phone, Users } from "lucide-react";
 import { useUniverse } from "../lib/useUniverse.js";
-import { PageHeader, EmptyState, SkeletonGrid } from "../components/ui.jsx";
+import { PageHeader, EmptyState, SkeletonGrid } from "../components/common/ui.jsx";
 
 export default function Hostels() {
   const { data, loading } = useUniverse(["pois"]);

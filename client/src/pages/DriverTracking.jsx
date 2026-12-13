@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client.js";
-import { PageHeader } from "../components/ui.jsx";
+import { PageHeader } from "../components/common/ui.jsx";
 export default function DriverTracking() {
   const [deviceId, setDevice] = useState(""),
     [secret, setSecret] = useState(""),
@@ -183,6 +183,7 @@ export default function DriverTracking() {
     const sample = fix.current;
     if (
       sample.recordedAt === lastSent.current ||
+      new Date(sample.recordedAt).getTime() < new Date(tripRef.current.startedAt).getTime() ||
       Date.now() - new Date(sample.recordedAt).getTime() > 30000
     )
       return;
@@ -209,7 +210,8 @@ export default function DriverTracking() {
         );
       }
     } catch (error) {
-      fix.current = null;
+      // A newer sensor sample may have arrived while this upload was pending.
+      if (fix.current === sample) fix.current = null;
       if (!alive.current || generation !== intent.current) return;
       if (!error.status || error.status >= 500)
         await stop(

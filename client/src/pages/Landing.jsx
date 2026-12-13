@@ -4,11 +4,11 @@ import {
   Compass, Map, Bot, DoorOpen, BellRing, IceCreamBowl, Sparkles, ArrowRight,
   GraduationCap, Bus, ShieldCheck, CalendarDays, ChevronRight, Siren,
 } from "lucide-react";
-import CampusMap from "../components/CampusMap.jsx";
-import AIConsole from "../components/AIConsole.jsx";
+import CampusMap from "../components/maps/CampusMap.jsx";
+import AIConsole from "../components/chat/AIConsole.jsx";
 import { useUniverse } from "../lib/useUniverse.js";
-import { useTheme } from "../context/ThemeContext.jsx";
-import { Reveal, Counter, EmptyState } from "../components/ui.jsx";
+import { useTheme } from "../app/providers/ThemeContext.jsx";
+import { Reveal, Counter, EmptyState } from "../components/common/ui.jsx";
 import { Sun, Moon } from "lucide-react";
 
 const LOCAL_LINKS = [

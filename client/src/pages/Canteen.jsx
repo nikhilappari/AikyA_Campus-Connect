@@ -7,13 +7,13 @@ import {
   SkeletonGrid,
   Chip,
   formatPrice,
-} from "../components/ui.jsx";
+} from "../components/common/ui.jsx";
 import {
   ShopSchedule,
   ReportListing,
   stockLabel,
   updatedLabel,
-} from "../components/ShopDetails.jsx";
+} from "../components/shops/ShopDetails.jsx";
 
 export default function Canteen() {
   const [q, setQ] = useState("");
