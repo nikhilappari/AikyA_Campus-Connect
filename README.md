@@ -80,12 +80,16 @@ the optional metadata-only telemetry index setup and legacy log limitations.
 
 In `client/.env`, `VITE_API_URL` defaults to `/api`. During development Vite proxies
 it to `http://127.0.0.1:5000`, so both local browser hostnames work. The backend
-must still be running with a valid database connection. If using a different API
-port or separate production hosting, set the actual API URL ending in `/api` and
-allow the frontend's exact origin in `CLIENT_ORIGIN`. For same-origin production
-hosting, configure your web server to forward `/api` to Express; Vite's development
-proxy is not included in the build. Vite exposes `VITE_*` values to the browser:
-never put secrets there. Restart Vite after environment changes and rebuild for deployment.
+must still be running with a valid database connection. If using a different
+local API port, set `PORT` in `server/.env` and match it in `AIKYA_API_PROXY_TARGET`
+in `client/.env`, for example `http://127.0.0.1:5001`. To choose a different local
+frontend port, set `AIKYA_DEV_PORT` in `client/.env` and allow the frontend's exact
+origin in `CLIENT_ORIGIN`. For separate production hosting, set the actual
+`VITE_API_URL` ending in `/api` and allow the production frontend's exact origin.
+For same-origin production hosting, configure your web server to forward `/api`
+to Express. The development proxy runs in Vite. Keep secrets in `server/.env`
+because `VITE_*` values are public. Restart Vite after environment changes and
+rebuild for deployment.
 The backend loads `.env` relative to its working directory, so start it from
 `server/`.
 
@@ -290,8 +294,9 @@ VAPID configuration, worker startup, privacy and tests.
   For admin login, also configure `ADMIN_USERNAME` and `ADMIN_PASSWORD`.
 - **Frontend cannot reach API:** configure your actual `MONGODB_URI` in
   `server/.env` and start the backend from `server/`. Check `/api/health` through
-  Vite at `http://127.0.0.1:5173/api/health`. The development `/api` proxy targets
-  port 5000. Explicit external API URLs also require the matching `CLIENT_ORIGIN`.
+  Vite at `http://localhost:5173/api/health` or the frontend port you configured.
+  The development `/api` proxy defaults to port 5000. Explicit external API URLs
+  also require the matching `CLIENT_ORIGIN`.
   No database records are created automatically to hide connection failures.
 - **AI fallback:** verify the provider URL, key and supported model ID, and
   MongoDB availability. Model access is provider/account dependent.

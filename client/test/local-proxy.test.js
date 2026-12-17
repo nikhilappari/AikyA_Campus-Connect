@@ -9,8 +9,9 @@ test("real Vite proxy loads all five Express collections and reports backend out
   process.env.NODE_ENV = "test";
   const apiServer = http.createServer(); let vite;
   await new Promise(resolve => apiServer.listen(0, "127.0.0.1", resolve));
+  process.env.AIKYA_API_PROXY_TARGET = `http://127.0.0.1:${apiServer.address().port}`;
   try {
-    vite = await createServer({ root: fileURLToPath(new URL("../", import.meta.url)), server: { host: "127.0.0.1", port: 0, proxy: { "/api": { target: `http://127.0.0.1:${apiServer.address().port}` } } }, logLevel: "silent" });
+    vite = await createServer({ root: fileURLToPath(new URL("../", import.meta.url)), server: { host: "127.0.0.1", port: 0 }, logLevel: "silent" });
     await vite.listen();
     const origin = `http://127.0.0.1:${vite.httpServer.address().port}`;
     process.env.CLIENT_ORIGIN = origin;
@@ -33,6 +34,7 @@ test("real Vite proxy loads all five Express collections and reports backend out
     assert.equal(unavailable.status, 503);
     assert.match((await unavailable.json()).error, /Campus API is unavailable.*MONGODB_URI/);
   } finally {
+    delete process.env.AIKYA_API_PROXY_TARGET;
     if (vite) await vite.close();
     if (apiServer.listening) await new Promise(resolve => apiServer.close(resolve));
   }
