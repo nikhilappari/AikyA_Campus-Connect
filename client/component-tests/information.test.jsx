@@ -6,10 +6,11 @@ import Departments from "../src/pages/Departments.jsx";
 import Dashboard from "../src/pages/Dashboard.jsx";
 import { campusDate, findBuilding, matchesFaculty, mapLink } from "../src/lib/campusInfo.js";
 let mockState;
+jest.mock("../src/api/client.js", () => ({ api: {} }));
 jest.mock("../src/lib/useUniverse.js", () => ({ useUniverse: () => mockState }));
 jest.mock("../src/lib/useFavorites.js", () => ({ useFavorites: () => ({ favorites: [], recents: [] }) }));
-jest.mock("../src/components/CampusMap.jsx", () => ({ __esModule: true, default: () => <div>Map preview</div> }));
-jest.mock("../src/components/AIConsole.jsx", () => ({ __esModule: true, default: () => <div>Campus assistant</div> }));
+jest.mock("../src/components/maps/CampusMap.jsx", () => ({ __esModule: true, default: () => <div>Map preview</div> }));
+jest.mock("../src/components/chat/AIConsole.jsx", () => ({ __esModule: true, default: () => <div>Campus assistant</div> }));
 jest.mock("framer-motion", () => {
   const React = require("react"), tags = {};
   return { motion: new Proxy({}, { get: (_, tag) => tags[tag] ||= React.forwardRef(({ initial, animate, exit, transition, whileInView, viewport, ...props }, ref) => React.createElement(tag, { ...props, ref })) }),

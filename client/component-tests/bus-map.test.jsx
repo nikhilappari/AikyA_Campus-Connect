@@ -1,8 +1,8 @@
 import React from "react";
 import { render, cleanup } from "@testing-library/react";
 import L from "leaflet";
-import BusTrackingMap from "../src/components/BusTrackingMap.jsx";
-jest.mock("../src/context/ThemeContext.jsx", () => ({
+import BusTrackingMap from "../src/components/maps/BusTrackingMap.jsx";
+jest.mock("../src/app/providers/ThemeContext.jsx", () => ({
   useTheme: () => ({ theme: "dark" }),
 }));
 afterEach(() => {

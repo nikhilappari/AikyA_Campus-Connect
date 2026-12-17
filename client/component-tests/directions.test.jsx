@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen, fireEvent, act, cleanup } from "@testing-library/react";
-import DirectionsPanel from "../src/components/DirectionsPanel.jsx";
+import DirectionsPanel from "../src/components/maps/DirectionsPanel.jsx";
 jest.mock("../src/api/client.js", () => ({ api: {} }));
 let callbacks;
 beforeEach(() => { Object.defineProperty(navigator, "geolocation", { configurable: true, value: { getCurrentPosition: jest.fn((success, failure) => { callbacks = { success, failure }; }) } }); });
@@ -9,13 +9,14 @@ const target = { name: "Synthetic destination", latitude: 17.1, longitude: 82.1,
 test("directions identify estimates, unknown accessibility and missing official coordinates", () => {
   render(<DirectionsPanel target={target} onClose={jest.fn()} />);
   expect(screen.getByText(/Destination coordinates unverified/)).toBeTruthy();
-  expect(screen.getByText(/not a route to follow/)).toBeTruthy();
+  expect(screen.getByText("Walking route unavailable")).toBeTruthy();
   expect(screen.queryByText("Exit through the Main Gate (ADB Road)")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Accessibility information" }));
   expect(screen.getByText(/No verified ramp, lift/)).toBeTruthy();
-  const link = screen.getByRole("link", { name: "Open directions in Maps" });
-  expect(link.href).toContain("destination=17.1,82.1");
-  expect(link.href).not.toContain("origin=");
+  const link = screen.getByRole("link", { name: "Open directions in OpenStreetMap" });
+  expect(new URL(link.href).hostname).toBe("www.openstreetmap.org");
+  expect(new URL(link.href).searchParams.get("route")).toBe(";17.1,82.1");
+  expect(new URL(link.href).searchParams.get("engine")).toBe("fossgis_osrm_foot");
 });
 test.each([1, 2, 3])("location permission/unavailable/timeout error %s is visible and retryable", (code) => {
   render(<DirectionsPanel target={target} onClose={jest.fn()} />);
@@ -32,7 +33,7 @@ test("GPS accuracy is exposed and no room-level accuracy is claimed", () => {
   expect(screen.getByRole("status").textContent).toContain("±150 m");
   expect(screen.getByRole("status").textContent).toContain("Low precision");
   expect(onLocate).toHaveBeenCalledWith(expect.objectContaining({ accuracy: 150 }));
-  expect(screen.getByRole("link").href).toContain("origin=17,82");
+  expect(new URL(screen.getByRole("link").href).searchParams.get("route")).toBe("17,82;17.1,82.1");
 });
 test("invalid coordinates cannot produce external routes", () => {
   render(<DirectionsPanel target={{ name: "Unlocated place", latitude: 100, longitude: NaN }} onClose={jest.fn()} />);

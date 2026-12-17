@@ -1,11 +1,11 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
-import FacultyPortal from "../src/components/FacultyPortal.jsx";
-import AdminCrud from "../src/components/AdminCrud.jsx";
+import FacultyPortal from "../src/components/faculty/FacultyPortal.jsx";
+import AdminCrud from "../src/components/admin/AdminCrud.jsx";
 import { api } from "../src/api/client.js";
 jest.mock("../src/api/client.js", () => ({ api: { getFacultyProfile: jest.fn(), getFacultyTimetable: jest.fn(), updateFacultyTimetable: jest.fn(), update: jest.fn(), getFaculty: jest.fn(), create: jest.fn() } }));
-jest.mock("../src/context/AuthContext.jsx", () => ({ useAuth: () => ({ user: { id: "synthetic-owner", username: "synthetic" } }) }));
-jest.mock("../src/context/ToastContext.jsx", () => ({ useToast: () => ({ toast() {} }) }));
+jest.mock("../src/app/providers/AuthContext.jsx", () => ({ useAuth: () => ({ user: { id: "synthetic-owner", username: "synthetic" } }) }));
+jest.mock("../src/app/providers/ToastContext.jsx", () => ({ useToast: () => ({ toast() {} }) }));
 const timetable = { name: "Synthetic Lecturer", timetable: { Monday: [{ start: "09:00", end: "10:00", subject: "Synthetic subject" }], Tuesday: [{ start: "10:00", end: "11:00" }] },
   freeTime: { Monday: ["10:00 AM - 5:00 PM"], Tuesday: ["9:00 AM - 10:00 AM", "11:00 AM - 5:00 PM"] }, availableSlots: ["Monday: 10:00 AM - 5:00 PM"], onLeave: false,
   availability: { calculatedAt: "2026-10-29T06:00:00.000Z" } };

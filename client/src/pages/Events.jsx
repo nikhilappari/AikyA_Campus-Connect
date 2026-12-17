@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MapPin } from "lucide-react";
 import { useUniverse } from "../lib/useUniverse.js";
-import { PageHeader, EmptyState, SkeletonGrid, Chip } from "../components/ui.jsx";
-import DataStatus from "../components/DataStatus.jsx";
+import { PageHeader, EmptyState, SkeletonGrid, Chip } from "../components/common/ui.jsx";
+import DataStatus from "../components/data/DataStatus.jsx";
 import { campusTimestamp, verifiedEvent, upcomingEvents } from "../lib/notificationTime.js";
 import { Link } from "react-router-dom";
 

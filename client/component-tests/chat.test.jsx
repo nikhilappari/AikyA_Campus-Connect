@@ -1,12 +1,12 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import AIConsole from "../src/components/AIConsole.jsx";
-import ChatEvidence, { evidenceCard } from "../src/components/ChatEvidence.jsx";
+import AIConsole from "../src/components/chat/AIConsole.jsx";
+import ChatEvidence, { evidenceCard } from "../src/components/chat/ChatEvidence.jsx";
 import { api } from "../src/api/client.js";
 jest.mock("../src/api/client.js", () => ({ api: { sendChatMessage: jest.fn() } }));
-jest.mock("../src/context/ToastContext.jsx", () => ({ useToast: () => ({}) }));
-jest.mock("../src/components/AIOrb.jsx", () => () => <div />);
+jest.mock("../src/app/providers/ToastContext.jsx", () => ({ useToast: () => ({}) }));
+jest.mock("../src/components/chat/AIOrb.jsx", () => () => <div />);
 jest.mock("framer-motion", () => {
   const React = require("react"), tags = {};
   return { AnimatePresence: ({ children }) => children, motion: new Proxy({}, { get: (_, tag) => tags[tag] ||= React.forwardRef(({ initial, animate, exit, transition, whileHover, whileTap, ...props }, ref) => React.createElement(tag, { ...props, ref })) }) };

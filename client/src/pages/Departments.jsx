@@ -1,8 +1,10 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Building2, Clock, FlaskConical, Mail } from "lucide-react";
+import { api } from "../api/client.js";
 import { useUniverse } from "../lib/useUniverse.js";
-import { PageHeader, EmptyState, SkeletonGrid } from "../components/ui.jsx";
-import DataStatus from "../components/DataStatus.jsx";
+import { PageHeader, EmptyState, SkeletonGrid } from "../components/common/ui.jsx";
+import DataStatus from "../components/data/DataStatus.jsx";
 import { mapLink, findBuilding, isVerified } from "../lib/campusInfo.js";
 
 export default function Departments() {

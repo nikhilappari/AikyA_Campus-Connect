@@ -3,8 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { MapPin, Clock, GraduationCap, Search } from "lucide-react";
 import { useUniverse } from "../lib/useUniverse.js";
 import { WEEKDAYS, campusDay, matchesFaculty, mapLink, findBuilding, availabilityLabel, isVerified } from "../lib/campusInfo.js";
-import { PageHeader, EmptyState, SkeletonGrid, Chip, StatusBadge } from "../components/ui.jsx";
-import DataStatus from "../components/DataStatus.jsx";
+import { PageHeader, EmptyState, SkeletonGrid, Chip, StatusBadge } from "../components/common/ui.jsx";
+import DataStatus from "../components/data/DataStatus.jsx";
 
 export default function Faculty() {
   const { data, loading, error, refresh } = useUniverse(["faculty", "departments", "pois"]);

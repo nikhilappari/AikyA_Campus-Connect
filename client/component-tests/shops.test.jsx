@@ -1,24 +1,9 @@
 import React from "react";
-import {
-  render,
-  screen,
-  fireEvent,
-  waitFor,
-  cleanup,
-  within,
-} from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, cleanup, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Canteen from "../src/pages/Canteen.jsx";
-import {
-  ShopSchedule,
-  stockLabel,
-  ReportListing,
-} from "../src/components/ShopDetails.jsx";
-import {
-  ShopCatalogEditor,
-  ShopAdmin,
-  ShopOwnerRegistration,
-} from "../src/components/ShopManagement.jsx";
+import { ShopSchedule, stockLabel, ReportListing } from "../src/components/shops/ShopDetails.jsx";
+import { ShopCatalogEditor, ShopAdmin, ShopOwnerRegistration } from "../src/components/shops/ShopManagement.jsx";
 import { api } from "../src/api/client.js";
 jest.mock("../src/api/client.js", () => ({
   api: {

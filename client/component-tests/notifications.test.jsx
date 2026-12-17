@@ -1,15 +1,15 @@
 import React from "react";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import NotificationCenter from "../src/components/NotificationCenter.jsx";
-import NotificationAdmin from "../src/components/NotificationAdmin.jsx";
+import NotificationCenter from "../src/components/notifications/NotificationCenter.jsx";
+import NotificationAdmin from "../src/components/notifications/NotificationAdmin.jsx";
 import Events from "../src/pages/Events.jsx";
 import { api } from "../src/api/client.js";
 import { campusTimestamp, campusISO, campusInput, upcomingEvents } from "../src/lib/notificationTime.js";
 let mockUser = null;
 let mockCampus;
 jest.mock("../src/lib/useUniverse.js", () => ({ useUniverse: () => mockCampus }));
-jest.mock("../src/context/AuthContext.jsx", () => ({ useAuth: () => ({ user: mockUser }) }));
+jest.mock("../src/app/providers/AuthContext.jsx", () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock("../src/api/client.js", () => ({ api: { pushConfig: jest.fn().mockResolvedValue({ enabled: false }), notifications: jest.fn(), readNotification: jest.fn(), adminNotifications: jest.fn(), saveNotification: jest.fn(), cancelNotification: jest.fn(), notificationDeliveries: jest.fn() } }));
 jest.mock("../src/lib/pushNotifications.js", () => ({ pushSupported: () => false }));
 const note = { _id: "000000000000000000000001", title: "Synthetic verified notice", body: "Synthetic body", type: "announcement", scheduledAt: "2020-01-01T00:00:00Z", expiresAt: "2099-01-01T00:00:00Z", readAt: null };

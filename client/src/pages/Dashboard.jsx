@@ -3,11 +3,11 @@ import { Link, useNavigate } from "react-router-dom";
 import { Navigation, Users, UtensilsCrossed, BookOpen, Bus, CalendarDays, Star, Clock, Sparkles } from "lucide-react";
 import { useUniverse } from "../lib/useUniverse.js";
 import { useFavorites } from "../lib/useFavorites.js";
-import CampusMap from "../components/CampusMap.jsx";
-import AIConsole from "../components/AIConsole.jsx";
-import { Counter, EmptyState } from "../components/ui.jsx";
+import CampusMap from "../components/maps/CampusMap.jsx";
+import AIConsole from "../components/chat/AIConsole.jsx";
+import { Counter, EmptyState } from "../components/common/ui.jsx";
 import { motion } from "framer-motion";
-import DataStatus from "../components/DataStatus.jsx";
+import DataStatus from "../components/data/DataStatus.jsx";
 import { campusDate, isFreshAvailability, mapLink } from "../lib/campusInfo.js";
 import { upcomingEvents, verifiedEvent, campusTimestamp } from "../lib/notificationTime.js";
 

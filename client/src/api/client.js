@@ -56,6 +56,7 @@ async function paged(path, signal) {
 }
 
 export const api = {
+  campusMap: signal => request("/map/layout", { signal }),
   notifications: (page = 1, signal) => request(`/notifications?page=${page}&limit=20`, { signal }),
   readNotification: (id, read) => request(`/notifications/${id}/read`, { method: "PUT", body: JSON.stringify({ read }) }),
   adminNotifications: (page = 1) => request(`/notifications/admin?page=${page}&limit=20`),

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useToast } from "../context/ToastContext.jsx";
+import { useToast } from "../app/providers/ToastContext.jsx";
 
 const FAV_KEY = "aikya_favorites";
 const RECENT_KEY = "aikya_recents";
