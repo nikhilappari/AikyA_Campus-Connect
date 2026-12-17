@@ -203,6 +203,17 @@ export const api = {
   createConsultation: (body) => request("/projects/consultations", { method: "POST", body: JSON.stringify(body) }),
   replyConsultation: (id, body) => request(`/projects/consultations/${id}/reply`, { method: "PUT", body: JSON.stringify(body) }),
 
+  // Hostels (fees, rules, food timings/menu, parent/visitor accommodation bookings)
+  getHostelOverview: () => request("/hostels/overview"),
+  updateHostelProfile: (body) => request("/hostels/profile", { method: "PUT", body: JSON.stringify(body) }),
+  createHostelBooking: (body) => request("/hostels/bookings", { method: "POST", body: JSON.stringify(body) }),
+  lookupHostelBooking: (referenceCode, phone) =>
+    request(`/hostels/bookings/lookup?referenceCode=${encodeURIComponent(referenceCode)}&phone=${encodeURIComponent(phone)}`),
+  getHostelBookings: (status) =>
+    request(`/hostels/bookings${status ? `?status=${encodeURIComponent(status)}` : ""}`),
+  updateHostelBookingStatus: (id, body) =>
+    request(`/hostels/bookings/${id}`, { method: "PUT", body: JSON.stringify(body) }),
+
   // Faculty self-service (timetable + free time)
   getFacultyTimetable: (id) => request(`/faculty/${id}/timetable`),
   updateFacultyTimetable: (id, timetable, onLeave) =>

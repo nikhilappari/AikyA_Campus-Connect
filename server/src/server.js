@@ -18,6 +18,7 @@ const createTrackingRouter = require("./routes/busTracking");
 const { createTrackingService } = require("./services/busTracking");
 const { createNotificationService } = require("./services/notifications");
 const createProjectRouter = require("./routes/projects");
+const createHostelRouter = require("./routes/hostels");
 const defaultModels = {
   Department: require("./models/Department"), Faculty: require("./models/Faculty"),
   PointOfInterest: require("./models/PointOfInterest"), BusRoute: require("./models/BusRoute"),
@@ -36,6 +37,7 @@ const defaultModels = {
   ReviewEvaluation: require("./models/ReviewEvaluation"), StudentMark: require("./models/StudentMark"),
   MarksAuditHistory: require("./models/MarksAuditHistory"), FacultyFeedback: require("./models/FacultyFeedback"),
   ConsultationRequest: require("./models/ConsultationRequest"),
+  HostelProfile: require("./models/HostelProfile"), HostelBooking: require("./models/HostelBooking"),
 };
 
 function createApp({ models = {}, audit, services = {}, limits = {} } = {}) {
@@ -101,6 +103,7 @@ function createApp({ models = {}, audit, services = {}, limits = {} } = {}) {
   app.locals.notifications = notifications;
   app.use("/api/notifications", require("./routes/notifications")({ service: notifications, models: database, audit: auditor, limiter: limiter(limits.push || 20) }));
   app.use("/api/projects", createProjectRouter({ models: database, audit: auditor }));
+  app.use("/api/hostels", createHostelRouter({ models: database, audit: auditor, limiter: limiter(limits.hostel || 25) }));
   app.use((req, res, next) => next(new HttpError(404, "Route not found")));
   app.use(errorHandler);
   return app;

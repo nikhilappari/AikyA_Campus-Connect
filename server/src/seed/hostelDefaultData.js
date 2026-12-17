@@ -1,0 +1,191 @@
+const DEFAULT_HOSTEL_PROFILE = {
+  slug: "aditya-hostels",
+  title: "Aditya University Campus Hostels",
+  sourceUrl: "https://www.adityauniversity.in/admissions/hostel-fee",
+  allotmentPolicy: "Rooms are allotted on a First-Come-First-Serve basis and subject to availability.",
+  electricityNote: "For all types of rooms, electric power charges to be paid as per individual consumption.",
+  facilities: [
+    "AC & Non-AC 3-Sharing Accommodation with attached Bath & Balcony",
+    "Round the Clock (24×7) Ambulance Facility",
+    "24×7 CCTV Surveillance",
+    "Uninterrupted Power Supply",
+    "Women Security in Women's Hostels",
+    "In-house Laundry & ₹2,00,000/- Medical Insurance Coverage",
+  ],
+  feePlans: [
+    {
+      code: "NON-AC",
+      title: "Non-AC Accommodation",
+      annualFeeInr: 115000,
+      sharing: "3-Sharing Room with attached Bath & Balcony",
+      roomType: "Non-AC",
+      inclusions: [
+        "Mess & Dining (South & North Indian)",
+        "Laundry expenses included",
+        "Medical Insurance coverage of ₹2,00,000/-",
+        "24×7 CCTV, Power Backup & Ambulance Access",
+      ],
+      notes: "Electric power charges are billed separately based on individual room consumption.",
+    },
+    {
+      code: "AC",
+      title: "AC Accommodation",
+      annualFeeInr: 130000,
+      sharing: "3-Sharing AC Room with attached Bath & Balcony",
+      roomType: "AC",
+      inclusions: [
+        "Mess & Dining (South & North Indian)",
+        "Laundry expenses included",
+        "Medical Insurance coverage of ₹2,00,000/-",
+        "24×7 CCTV, Power Backup & Ambulance Access",
+      ],
+      notes: "Electric power charges are billed separately based on individual room consumption.",
+    },
+  ],
+  rules: [
+    {
+      category: "Attendance, Curfew & Study Hours",
+      items: [
+        "Residents must return to their hostel blocks by the designated evening curfew time (7:00 PM) and complete biometric/roll-call attendance.",
+        "Evening study hours are observed daily under resident faculty/warden supervision.",
+        "Leaving the campus outside permitted hours requires prior written permission from the Hostel Warden.",
+      ],
+    },
+    {
+      category: "Room Discipline & Zero-Tolerance Conduct",
+      items: [
+        "Strict zero tolerance for ragging, smoking, alcohol, or any prohibited substances across hostel premises.",
+        "Cooking inside hostel rooms (induction stoves, hot plates, electric kettles) is strictly prohibited.",
+        "Common furniture must not be moved out of allotted rooms or corridors; students are responsible for their personal valuables.",
+      ],
+    },
+    {
+      category: "Mess & Dining Hall Guidelines",
+      items: [
+        "Mess utensils (plates, tumblers, bowls) and dining furniture must remain inside the dining hall.",
+        "Practice minimal food wastage and clear/stack plates at designated disposal counters after meals.",
+        "Kitchen entry is restricted strictly to authorized mess staff; decent dining-hall dress code applies.",
+      ],
+    },
+    {
+      category: "Parent & Visitor Policy",
+      items: [
+        "Unauthorized or opposite-gender visitors are strictly prohibited inside residential hostel blocks and student rooms.",
+        "Parents and guardians must register at the security desk during permitted visiting hours with valid photo ID.",
+        "Overnight parent/visitor stay is permitted only in approved Guest House / Visitor Accommodation with prior booking approval.",
+      ],
+    },
+  ],
+  foodTimings: [
+    { meal: "Breakfast", timing: "7:30 AM – 8:30 AM", days: "Daily", note: "Tiffin varieties + Egg & Bread served daily" },
+    { meal: "Lunch", timing: "12:00 PM – 2:00 PM", days: "Daily", note: "South & North Indian meals, rice, sambar & curd" },
+    { meal: "Evening Snacks", timing: "4:30 PM – 5:30 PM", days: "Daily", note: "Tea / Milk with rotating evening snacks" },
+    { meal: "Dinner", timing: "7:00 PM – 8:00 PM", days: "Daily", note: "Chapathi, rice, curries & special menu days" },
+  ],
+  weeklyMenu: [
+    {
+      day: "Monday",
+      breakfast: ["Idli", "Vada", "Sambar", "Chutney", "Egg & Bread"],
+      lunch: ["Steamed Rice", "Dal Tadka", "Seasonal Veg Curry", "Sambar", "Curd"],
+      snacks: ["Punugulu / Bonda", "Tea / Milk"],
+      dinner: ["Chapathi", "Steamed Rice", "Aloo Mutter Curry", "Rasam", "Curd"],
+    },
+    {
+      day: "Tuesday",
+      breakfast: ["Pesarattu / Dosa", "Ginger Chutney", "Sambar", "Egg & Bread"],
+      lunch: ["Steamed Rice", "Tomato Dal", "Brinjal / Drumstick Curry", "Sambar", "Curd"],
+      snacks: ["Cream Bun", "Tea / Milk"],
+      dinner: ["Chapathi", "Steamed Rice", "Chana Masala", "Sambar", "Curd"],
+    },
+    {
+      day: "Wednesday",
+      breakfast: ["Upma", "Vada", "Coconut Chutney", "Sambar", "Egg & Bread"],
+      lunch: ["Steamed Rice", "Palak Dal", "Cabbage Fry", "Rasam", "Curd"],
+      snacks: ["Pani Puri / Chaat", "Tea / Milk"],
+      dinner: ["Steamed Rice", "Chapathi", "Chicken Curry / Paneer Butter Masala", "Curd"],
+    },
+    {
+      day: "Thursday",
+      breakfast: ["Uthappam", "Groundnut Chutney", "Sambar", "Egg & Bread"],
+      lunch: ["Steamed Rice", "Mango / Dosakaya Dal", "Mixed Veg Curry", "Sambar", "Curd"],
+      snacks: ["Mirchi Bajji / Bonda", "Tea / Milk"],
+      dinner: ["Chapathi", "Steamed Rice", "Egg Curry / Kadai Paneer", "Curd"],
+    },
+    {
+      day: "Friday",
+      breakfast: ["Dosa", "Tomato Chutney", "Sambar", "Egg & Bread"],
+      lunch: ["Steamed Rice", "Dal Fry", "Ladies Finger Fry", "Sambar", "Curd", "Sweet"],
+      snacks: ["Veg Noodles", "Tea / Milk"],
+      dinner: ["Chapathi", "Steamed Rice", "Rajma / Aloo Gobi", "Rasam", "Curd"],
+    },
+    {
+      day: "Saturday",
+      breakfast: ["Puri", "Aloo Bhaji", "Chutney", "Egg & Bread"],
+      lunch: ["Steamed Rice", "Mudda Pappu", "Gutti Vankaya / Veg Curry", "Sambar", "Curd"],
+      snacks: ["Samosa / Biscuits", "Tea / Milk"],
+      dinner: ["Chapathi", "Tomato Rice / Steamed Rice", "Kurma", "Curd"],
+    },
+    {
+      day: "Sunday",
+      breakfast: ["Masala Dosa", "Sambar", "Chutney", "Egg & Bread"],
+      lunch: ["Veg / Chicken Biryani", "Raita", "Gravy Curry", "Curd"],
+      snacks: ["Sweet Corn / Cream Bun", "Tea / Milk"],
+      dinner: ["Chapathi", "Steamed Rice", "Light Veg Curry", "Rasam", "Curd"],
+    },
+  ],
+  guestOptions: [
+    {
+      roomType: "Non-AC Guest Room",
+      tariffNote: "Standard University Guest Tariff (Payable at Hostel Office on Check-in)",
+      maxGuests: 3,
+      amenities: ["Attached Bath", "24×7 Security & CCTV", "Mess Dining Access (Optional)"],
+    },
+    {
+      roomType: "AC Guest Room",
+      tariffNote: "AC University Guest Tariff (Payable at Hostel Office on Check-in)",
+      maxGuests: 3,
+      amenities: ["Air Conditioning", "Attached Bath", "24×7 Security & CCTV", "Power Backup"],
+    },
+  ],
+  guestContacts: [
+    {
+      label: "Campus Guest House & Parent Stay Desk",
+      hostelType: "general",
+      phone: "+91 99897 76661",
+      hours: "8:00 AM – 8:00 PM (Daily)",
+      location: "Hostel & Admissions Office, Aditya Nagar, ADB Road, Surampalem",
+      note: "Call directly to check room availability and confirm parent/visitor accommodation.",
+    },
+    {
+      label: "Boys Hostel Office (Block A)",
+      hostelType: "boys",
+      phone: "+91 99897 76661",
+      hours: "8:00 AM – 8:00 PM (Daily)",
+      location: "Boys Hostel Block A Reception",
+      note: "Mention student roll number and check-in dates when calling.",
+    },
+    {
+      label: "Girls Hostel Office (Block B)",
+      hostelType: "girls",
+      phone: "+91 99897 76661",
+      hours: "8:00 AM – 8:00 PM (Daily)",
+      location: "Girls Hostel Block B Reception",
+      note: "Mention student roll number and valid photo ID details when calling.",
+    },
+  ],
+  guestPolicyNote: "Valid government photo ID and student roll number reference are required at check-in. Check-in is subject to Hostel Office approval and room availability.",
+  dhobeyInfo: {
+    days: "Monday – Saturday",
+    morningTiming: "7:30 AM – 9:00 AM",
+    eveningTiming: "4:00 PM – 6:00 PM",
+    turnaround: "2 Days",
+    rules: [
+      "Dhobey counter operates Monday to Saturday (Morning: 7:30 AM – 9:00 AM, Evening: 4:00 PM – 6:00 PM).",
+      "Dedicated laundry bags are provided to students; fill your bag with clothes and hand it in at the dhobey counter.",
+      "Ironing is provided specifically for student uniforms.",
+      "Washing and pressing typically takes 2 days — students collect their laundry bag back after 2 days.",
+    ],
+  },
+};
+
+module.exports = { DEFAULT_HOSTEL_PROFILE };
