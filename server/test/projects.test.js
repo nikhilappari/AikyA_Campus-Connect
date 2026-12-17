@@ -10,7 +10,7 @@ process.env.ADMIN_USERNAME = "projects-test-admin";
 process.env.ADMIN_PASSWORD = crypto.randomBytes(24).toString("hex");
 process.env.CLIENT_ORIGIN = "http://localhost:5173";
 
-const { createApp } = require("../src/server");
+const { createApp } = require("../src/app");
 const { signToken } = require("../src/middleware/auth");
 const { createAuditor } = require("../src/services/auditService");
 const { memoryModel } = require("../test-support/memoryModels");

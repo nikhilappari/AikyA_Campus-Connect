@@ -33,6 +33,7 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^8.6.0",
     "openai": "^7.10.0",
+    "osmtogeojson": "^3.0.0-beta.5",
     "web-push": "^3.6.7",
     "zod": "^4.6.7"
   },
@@ -42,5 +43,10 @@
   "engines": {
     "node": ">=22.0.0",
     "npm": ">=10"
+  },
+  "overrides": {
+    "osmtogeojson": {
+      "@xmldom/xmldom": "^0.9.12"
+    }
   }
 }

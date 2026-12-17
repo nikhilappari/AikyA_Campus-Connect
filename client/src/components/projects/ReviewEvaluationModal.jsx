@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Award, CheckCircle2, History, Save } from "lucide-react";
 import { api } from "../../api/client.js";
-import { useToast } from "../../context/ToastContext.jsx";
-import { SkeletonGrid } from "../ui.jsx";
+import { useToast } from "../../app/providers/ToastContext.jsx";
+import { SkeletonGrid } from "../common/ui.jsx";
 import { formatDateTime, formatLabel, statusTone } from "./projectHelpers.js";
 
 export default function ReviewEvaluationModal({ teamId, stage, onClose, onSaved }) {

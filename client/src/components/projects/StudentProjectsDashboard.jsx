@@ -3,8 +3,8 @@ import {
   Award, Calendar, CheckCircle2, Download, FileUp, FolderKanban, MessageSquare, Plus, Search, Send, Users,
 } from "lucide-react";
 import { api } from "../../api/client.js";
-import { useToast } from "../../context/ToastContext.jsx";
-import { EmptyState, SkeletonGrid } from "../ui.jsx";
+import { useToast } from "../../app/providers/ToastContext.jsx";
+import { EmptyState, SkeletonGrid } from "../common/ui.jsx";
 import { LIFECYCLE_STEPS, formatDate, formatDateTime, formatLabel, statusTone } from "./projectHelpers.js";
 
 function LifecycleTracker({ currentStage }) {

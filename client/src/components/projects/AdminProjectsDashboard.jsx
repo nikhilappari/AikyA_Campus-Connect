@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { BarChart3, Building2, FileSpreadsheet, GraduationCap, Plus, ShieldCheck, Users } from "lucide-react";
 import { api } from "../../api/client.js";
-import { useToast } from "../../context/ToastContext.jsx";
-import { EmptyState, SkeletonGrid } from "../ui.jsx";
+import { useToast } from "../../app/providers/ToastContext.jsx";
+import { EmptyState, SkeletonGrid } from "../common/ui.jsx";
 import { formatLabel, parseRollNumberHint, statusTone } from "./projectHelpers.js";
 
 export default function AdminProjectsDashboard({ user }) {

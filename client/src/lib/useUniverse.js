@@ -1,4 +1,4 @@
-﻿import { useEffect, useCallback, useSyncExternalStore } from "react";
+import { useEffect, useCallback, useSyncExternalStore } from "react";
 import { api } from "../api/client.js";
 
 const cache = new Map(), inflight = new Map(), listeners = new Set(), pendingRefresh = new Set();
@@ -62,9 +62,10 @@ export function useUniverse(keys = Object.keys(GETTERS)) {
 }
 
 // Existing prototype reference points and bounds are UNVERIFIED, not surveyed campus coordinates.
-export const CAMPUS_CENTER = { latitude: 17.0894, longitude: 82.0668, coordinateVerification: { status: "unverified" } };
-export const CAMPUS_GATE = { ...CAMPUS_CENTER, name: "Main Gate reference (unverified)" };
-export function getCampusConfig() { return { canvasWidth: 1200, canvasHeight: 760, bounds: { minLat: 17.0875, maxLat: 17.0912, minLng: 82.065, maxLng: 82.069 } }; }
+// View center from the supplied OpenStreetMap link.
+export const CAMPUS_CENTER = { latitude: 17.091332, longitude: 82.068953, coordinateVerification: { status: "unverified" } };
+export const CAMPUS_GATE = { latitude: 17.0886, longitude: 82.069291, name: "Main Gate reference (unverified)", coordinateVerification: { status: "unverified" } };
+export function getCampusConfig() { return { canvasWidth: 1200, canvasHeight: 760, bounds: { minLat: 17.0875, maxLat: 17.0938, minLng: 82.0648, maxLng: 82.0738 } }; }
 export function projectPOI(poi, cfg) {
   const { minLat, maxLat, minLng, maxLng } = cfg.bounds;
   const x = (((poi.longitude ?? poi.lng ?? 0) - minLng) / (maxLng - minLng)) * cfg.canvasWidth;

@@ -26,7 +26,7 @@ async function run() {
     await vite.listen();
     const origin = `http://127.0.0.1:${vite.httpServer.address().port}`;
     process.env.CLIENT_ORIGIN = origin;
-    const { createApp } = require("../../server/src/server");
+    const { createApp } = require("../../server/src/app");
     const { memoryModel } = require("../../server/test-support/memoryModels");
     const models = Object.fromEntries(
       [
@@ -130,7 +130,7 @@ async function run() {
       ),
       "Mobile bus tracking overflow",
     );
-    const artifacts = path.resolve(__dirname, "../../docs/artifacts");
+    const artifacts = path.resolve(process.env.AIKYA_TEST_ARTIFACTS_DIR || path.join(__dirname, "../../docs/artifacts"));
     await fs.mkdir(artifacts, { recursive: true });
     await page.screenshot({
       path: path.join(artifacts, "bus-tracking-mobile.png"),

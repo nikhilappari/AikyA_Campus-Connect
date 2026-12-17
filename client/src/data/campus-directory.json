@@ -1,0 +1,325 @@
+[
+  {
+    "_id": "catalog:shop-1",
+    "type": "shop",
+    "name": "Pencil Canteen",
+    "description": "Main Campus",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-2",
+    "type": "shop",
+    "name": "Satya Canteen",
+    "description": "Main Campus",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-3",
+    "type": "shop",
+    "name": "Ball Canteen 1",
+    "description": "Main Campus",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-4",
+    "type": "shop",
+    "name": "Eat n Play 1",
+    "description": "Main Campus",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-5",
+    "type": "shop",
+    "name": "Speed Copy",
+    "description": "Main Campus",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-6",
+    "type": "shop",
+    "name": "Bakery",
+    "description": "Main Campus",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-7",
+    "type": "shop",
+    "name": "Eat n Play 2",
+    "description": "Main Campus",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-8",
+    "type": "shop",
+    "name": "Kitchen",
+    "description": "Main Campus",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-9",
+    "type": "shop",
+    "name": "Xerox Shop",
+    "description": "Main Campus",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-10",
+    "type": "shop",
+    "name": "Book Shop",
+    "description": "Main Campus",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-11",
+    "type": "shop",
+    "name": "Ball Canteen 2",
+    "description": "Main Campus",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-12",
+    "type": "shop",
+    "name": "Sri Sai Aditya Canteen",
+    "description": "Main Campus",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-13",
+    "type": "shop",
+    "name": "RK Canteen",
+    "description": "Main Campus",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-14",
+    "type": "shop",
+    "name": "Street Food Stall 1",
+    "description": "Main Campus · Street Food Stalls",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-15",
+    "type": "shop",
+    "name": "Street Food Stall 2",
+    "description": "Main Campus · Street Food Stalls",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-16",
+    "type": "shop",
+    "name": "Street Food Stall 3",
+    "description": "Main Campus · Street Food Stalls",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-17",
+    "type": "shop",
+    "name": "Street Food Stall 4",
+    "description": "Main Campus · Street Food Stalls",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-18",
+    "type": "shop",
+    "name": "Eat n Play Canteen",
+    "description": "Girls Hostel",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-19",
+    "type": "shop",
+    "name": "Girls Hostel Mess — Blocks A & B",
+    "description": "Girls Hostel · Girls Hostel Messes",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-20",
+    "type": "shop",
+    "name": "Girls Hostel Mess — Blocks C & D",
+    "description": "Girls Hostel · Girls Hostel Messes",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-21",
+    "type": "shop",
+    "name": "Girls Hostel Mess — Blocks E & F",
+    "description": "Girls Hostel · Girls Hostel Messes",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-22",
+    "type": "shop",
+    "name": "Boys Hostel Mess — Block 5",
+    "description": "Boys Hostel",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-23",
+    "type": "shop",
+    "name": "Boys Hostel Mess — Block 4",
+    "description": "Boys Hostel",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-24",
+    "type": "shop",
+    "name": "Boys Hostel Mess — Block 3",
+    "description": "Boys Hostel",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-25",
+    "type": "shop",
+    "name": "Boys Hostel Mess — Block 2",
+    "description": "Boys Hostel",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-26",
+    "type": "shop",
+    "name": "Boys Hostel Mess — Block 1",
+    "description": "Boys Hostel",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-27",
+    "type": "shop",
+    "name": "Boys Hostel Canteen",
+    "description": "Boys Hostel",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-28",
+    "type": "shop",
+    "name": "Boys Hostel Vending Machine",
+    "description": "Boys Hostel",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:shop-29",
+    "type": "shop",
+    "name": "Faculty Block Mess",
+    "description": "Faculty Block",
+    "catalogSource": "Campus food and shops master list",
+    "catalogNote": "Listed in the campus master document. Current operation and map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:published-1",
+    "type": "shop",
+    "name": "P2 Canteen",
+    "description": "Published campus listing",
+    "catalogSource": "Environmental audit report, 2020–21",
+    "sourceUrl": "https://aec.edu.in/NAAC/criterias/7/Audi%20Report.pdf#page=59",
+    "catalogNote": "Named in a published campus source. Current operation and precise map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:published-2",
+    "type": "shop",
+    "name": "Viswesvaraya Bhavan Canteen",
+    "description": "Published campus listing",
+    "catalogSource": "ACET Green Campus page",
+    "sourceUrl": "https://moodle.aec.edu.in/?p=Greencampus",
+    "catalogNote": "Named in a published campus source. Current operation and precise map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "_id": "catalog:published-3",
+    "type": "block",
+    "name": "Abdul Kalam Bhavan",
+    "description": "Published campus listing",
+    "catalogSource": "AEC energy audit report",
+    "sourceUrl": "https://www.aec.edu.in/criteria_SSR/7/7.1.6_Audit%20Reports-27-59.pdf#page=8",
+    "catalogNote": "Named in a published campus source. Current operation and precise map position need confirmation.",
+    "latitude": null,
+    "longitude": null
+  }
+]

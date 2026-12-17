@@ -3,8 +3,8 @@ import {
   BarChart3, Calendar, CheckCircle2, Download, Edit3, FileSpreadsheet, FolderKanban, MessageSquare, Plus, Trash2, Users,
 } from "lucide-react";
 import { api } from "../../api/client.js";
-import { useToast } from "../../context/ToastContext.jsx";
-import { EmptyState, SkeletonGrid } from "../ui.jsx";
+import { useToast } from "../../app/providers/ToastContext.jsx";
+import { EmptyState, SkeletonGrid } from "../common/ui.jsx";
 import ReviewEvaluationModal from "./ReviewEvaluationModal.jsx";
 import { formatDate, formatDateTime, formatLabel, statusTone } from "./projectHelpers.js";
 

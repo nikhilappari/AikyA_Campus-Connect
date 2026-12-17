@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   BedDouble, CalendarCheck, CheckCircle2, Clock, ExternalLink,
   MapPin, Phone, Search, Users,
 } from "lucide-react";
 import { api } from "../api/client.js";
-import { useAuth } from "../context/AuthContext.jsx";
-import { useToast } from "../context/ToastContext.jsx";
+import { useAuth } from "../app/providers/AuthContext.jsx";
+import { useToast } from "../app/providers/ToastContext.jsx";
 import { useUniverse } from "../lib/useUniverse.js";
-import { Chip, EmptyState, PageHeader, SkeletonGrid } from "../components/ui.jsx";
+import { Chip, EmptyState, PageHeader, SkeletonGrid } from "../components/common/ui.jsx";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const ORDERED_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -189,7 +189,7 @@ export default function Hostels() {
           {universeLoading ? (
             <SkeletonGrid count={3} height={190} />
           ) : hostels.length === 0 ? (
-            <EmptyState icon="🏠" title="No hostels listed" subtitle="Hostel data will appear here once added." />
+            <EmptyState icon="ðŸ " title="No hostels listed" subtitle="Hostel data will appear here once added." />
           ) : (
             <div className={hostels.length === 2 ? "prj-grid-2" : "grid grid-auto"}>
               {hostels.map((h) => {
@@ -197,7 +197,7 @@ export default function Hostels() {
                 return (
                   <div key={h._id} className="rich-card">
                     <div className="rc-head">
-                      <div className="rc-avatar">🏠</div>
+                      <div className="rc-avatar">ðŸ </div>
                       <div style={{ minWidth: 0 }}>
                         <h3>{h.name}</h3>
                         <div className="rc-sub">{h.hostelType === "girls" ? "Girls hostel" : h.hostelType === "boys" ? "Boys hostel" : "Hostel"}</div>
@@ -237,10 +237,10 @@ export default function Hostels() {
           {profile?.facilities?.length > 0 && (
             <div className="rich-card">
               <div className="rc-head">
-                <div className="rc-avatar">🛡️</div>
+                <div className="rc-avatar">ðŸ›¡ï¸</div>
                 <div style={{ minWidth: 0 }}>
                   <h3>Campus Hostel Amenities &amp; Safety</h3>
-                  <div className="rc-sub">24×7 security, medical support, and residential facilities</div>
+                  <div className="rc-sub">24Ã—7 security, medical support, and residential facilities</div>
                 </div>
               </div>
               <div className="grid grid-auto" style={{ gap: 10 }}>
@@ -313,7 +313,7 @@ export default function Hostels() {
             {(profile?.rules || []).map((group) => (
               <div key={group.category} className="rich-card">
                 <div className="rc-head">
-                  <div className="rc-avatar">📋</div>
+                  <div className="rc-avatar">ðŸ“‹</div>
                   <h3>{group.category}</h3>
                 </div>
                 <ul style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 8, fontSize: 13.5 }}>
@@ -380,7 +380,7 @@ export default function Hostels() {
                   ))}
                 </div>
               ) : (
-                <EmptyState icon="🍽️" title="Menu not configured" subtitle="Weekly hostel mess menu will appear here once added." />
+                <EmptyState icon="ðŸ½ï¸" title="Menu not configured" subtitle="Weekly hostel mess menu will appear here once added." />
               )}
             </div>
           </div>
@@ -394,10 +394,10 @@ export default function Hostels() {
             <div className="rich-card">
               <div className="rc-head" style={{ justifyContent: "space-between" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                  <div className="rc-avatar">🧺</div>
+                  <div className="rc-avatar">ðŸ§º</div>
                   <div>
                     <h3>Dhobey Timings</h3>
-                    <div className="rc-sub">{profile?.dhobeyInfo?.days || "Monday – Saturday"}</div>
+                    <div className="rc-sub">{profile?.dhobeyInfo?.days || "Monday â€“ Saturday"}</div>
                   </div>
                 </div>
                 <span className="badge badge-accent">{profile?.dhobeyInfo?.turnaround || "2 Days"} turnaround</span>
@@ -405,11 +405,11 @@ export default function Hostels() {
               <div className="rc-rows">
                 <div className="rc-row">
                   <Clock size={14} style={{ color: "var(--cyan)" }} />
-                  <span><strong>Morning:</strong> {profile?.dhobeyInfo?.morningTiming || "7:30 AM – 9:00 AM"}</span>
+                  <span><strong>Morning:</strong> {profile?.dhobeyInfo?.morningTiming || "7:30 AM â€“ 9:00 AM"}</span>
                 </div>
                 <div className="rc-row">
                   <Clock size={14} style={{ color: "var(--cyan)" }} />
-                  <span><strong>Evening:</strong> {profile?.dhobeyInfo?.eveningTiming || "4:00 PM – 6:00 PM"}</span>
+                  <span><strong>Evening:</strong> {profile?.dhobeyInfo?.eveningTiming || "4:00 PM â€“ 6:00 PM"}</span>
                 </div>
                 <div className="rc-row">
                   <CheckCircle2 size={14} style={{ color: "var(--cyan)" }} />
@@ -420,7 +420,7 @@ export default function Hostels() {
 
             <div className="rich-card">
               <div className="rc-head">
-                <div className="rc-avatar">📋</div>
+                <div className="rc-avatar">ðŸ“‹</div>
                 <div>
                   <h3>Dhobey Rules &amp; Process</h3>
                   <div className="rc-sub">How laundry drop-off and collection works</div>
@@ -442,7 +442,7 @@ export default function Hostels() {
           {profile?.guestContacts?.length > 0 && (
             <div className="rich-card">
               <div className="rc-head">
-                <div className="rc-avatar">📞</div>
+                <div className="rc-avatar">ðŸ“ž</div>
                 <div>
                   <h3>Call Hostel Office to Book Parent / Visitor Stay</h3>
                   <div className="rc-sub">Parents or students can call directly to confirm room availability and book a stay.</div>
@@ -596,11 +596,11 @@ export default function Hostels() {
                 {lookupResult && (
                   <div className="prj-card">
                     <div className="prj-panel-head">
-                      <strong>{lookupResult.referenceCode} · {lookupResult.visitorName}</strong>
+                      <strong>{lookupResult.referenceCode} Â· {lookupResult.visitorName}</strong>
                       <span className={`prj-badge ${bookingTone(lookupResult.status)}`}>{lookupResult.status}</span>
                     </div>
                     <div style={{ fontSize: 13 }}>
-                      {lookupResult.roomType} ({lookupResult.hostelPreference}) · {lookupResult.checkInDate} → {lookupResult.checkOutDate}
+                      {lookupResult.roomType} ({lookupResult.hostelPreference}) Â· {lookupResult.checkInDate} â†’ {lookupResult.checkOutDate}
                     </div>
                     {lookupResult.assignedRoom && <div style={{ fontSize: 13 }}><strong>Assigned Room:</strong> {lookupResult.assignedRoom}</div>}
                     {lookupResult.adminRemarks && <div className="muted" style={{ fontSize: 12.5 }}>{lookupResult.adminRemarks}</div>}
@@ -612,21 +612,21 @@ export default function Hostels() {
                 <div className="rich-card">
                   <h3>{user.role === "admin" ? `Accommodation Requests Queue (${bookingsList.length})` : `My Submitted Requests (${bookingsList.length})`}</h3>
                   {!bookingsList.length ? (
-                    <EmptyState icon="🛏️" title="No accommodation bookings yet" subtitle="Submitted parent and visitor stay requests will appear here." />
+                    <EmptyState icon="ðŸ›ï¸" title="No accommodation bookings yet" subtitle="Submitted parent and visitor stay requests will appear here." />
                   ) : (
                     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                       {bookingsList.map((b) => (
                         <div key={b._id} className="prj-card">
                           <div className="prj-panel-head">
                             <div>
-                              <strong>{b.referenceCode}</strong> · {b.visitorName} ({b.relationship})
+                              <strong>{b.referenceCode}</strong> Â· {b.visitorName} ({b.relationship})
                               <div className="muted" style={{ fontSize: 12 }}>
-                                {b.roomType} · {b.checkInDate} → {b.checkOutDate} · {b.guestCount} guest(s)
+                                {b.roomType} Â· {b.checkInDate} â†’ {b.checkOutDate} Â· {b.guestCount} guest(s)
                               </div>
                             </div>
                             <span className={`prj-badge ${bookingTone(b.status)}`}>{b.status}</span>
                           </div>
-                          {b.studentRollNumber && <div className="muted" style={{ fontSize: 12 }}>Student: {b.studentName || "—"} ({b.studentRollNumber})</div>}
+                          {b.studentRollNumber && <div className="muted" style={{ fontSize: 12 }}>Student: {b.studentName || "â€”"} ({b.studentRollNumber})</div>}
                           {b.assignedRoom && <div style={{ fontSize: 12.5 }}><strong>Assigned Room:</strong> {b.assignedRoom}</div>}
                           {user.role === "admin" && (
                             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>

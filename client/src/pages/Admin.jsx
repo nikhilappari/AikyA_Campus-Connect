@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext.jsx";
-import AdminCrud from "../components/AdminCrud.jsx";
-import FacultyPortal from "../components/FacultyPortal.jsx";
-import { ShopAdmin, ShopCatalogEditor, ShopOwnerRegistration } from "../components/ShopManagement.jsx";
-import BusTrackingAdmin from "../components/BusTrackingAdmin.jsx";
-import NotificationAdmin from "../components/NotificationAdmin.jsx";
-import { ENTITIES } from "../admin/entityConfig.js";
+import { useAuth } from "../app/providers/AuthContext.jsx";
+import AdminCrud from "../components/admin/AdminCrud.jsx";
+import FacultyPortal from "../components/faculty/FacultyPortal.jsx";
+import { ShopAdmin, ShopCatalogEditor, ShopOwnerRegistration } from "../components/shops/ShopManagement.jsx";
+import BusTrackingAdmin from "../components/buses/BusTrackingAdmin.jsx";
+import NotificationAdmin from "../components/notifications/NotificationAdmin.jsx";
+import { ENTITIES } from "../components/admin/entityConfig.js";
 
 function Login() {
   const { login } = useAuth();

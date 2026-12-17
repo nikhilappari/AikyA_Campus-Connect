@@ -16,8 +16,8 @@ jest.mock("../src/lib/useUniverse.js", () => ({
   }),
 }));
 const mockToast = jest.fn();
-jest.mock("../src/context/AuthContext.jsx", () => ({ useAuth: () => ({ user: null }) }));
-jest.mock("../src/context/ToastContext.jsx", () => ({ useToast: () => ({ toast: mockToast }) }));
+jest.mock("../src/app/providers/AuthContext.jsx", () => ({ useAuth: () => ({ user: null }) }));
+jest.mock("../src/app/providers/ToastContext.jsx", () => ({ useToast: () => ({ toast: mockToast }) }));
 jest.mock("../src/api/client.js", () => ({
   api: {
     getHostelOverview: jest.fn(),

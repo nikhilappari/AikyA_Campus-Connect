@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FolderKanban, GraduationCap, ShieldCheck, Users } from "lucide-react";
-import { useAuth } from "../../context/AuthContext.jsx";
-import { useToast } from "../../context/ToastContext.jsx";
+import { useAuth } from "../../app/providers/AuthContext.jsx";
+import { useToast } from "../../app/providers/ToastContext.jsx";
 
 export default function ProjectAuthCard() {
   const { login } = useAuth();

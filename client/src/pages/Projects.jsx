@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { LogOut } from "lucide-react";
-import { useAuth } from "../context/AuthContext.jsx";
-import { PageHeader, SkeletonGrid } from "../components/ui.jsx";
+import { useAuth } from "../app/providers/AuthContext.jsx";
+import { PageHeader, SkeletonGrid } from "../components/common/ui.jsx";
 import ProjectAuthCard from "../components/projects/ProjectAuthCard.jsx";
 import StudentProjectsDashboard from "../components/projects/StudentProjectsDashboard.jsx";
 import FacultyProjectsDashboard from "../components/projects/FacultyProjectsDashboard.jsx";

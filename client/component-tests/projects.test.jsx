@@ -2,15 +2,15 @@ import React from "react";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Projects from "../src/pages/Projects.jsx";
-import { NAV_SECTIONS } from "../src/components/Sidebar.jsx";
+import { NAV_SECTIONS } from "../src/components/layout/Sidebar.jsx";
 import { parseRollNumberHint } from "../src/components/projects/projectHelpers.js";
 import { api } from "../src/api/client.js";
 
 let mockAuth = { user: null, loading: false, login: jest.fn(), logout: jest.fn() };
 const mockToast = jest.fn();
 
-jest.mock("../src/context/AuthContext.jsx", () => ({ useAuth: () => mockAuth }));
-jest.mock("../src/context/ToastContext.jsx", () => ({ useToast: () => ({ toast: mockToast }) }));
+jest.mock("../src/app/providers/AuthContext.jsx", () => ({ useAuth: () => mockAuth }));
+jest.mock("../src/app/providers/ToastContext.jsx", () => ({ useToast: () => ({ toast: mockToast }) }));
 jest.mock("../src/api/client.js", () => ({
   api: {
     projectStudentDashboard: jest.fn(),

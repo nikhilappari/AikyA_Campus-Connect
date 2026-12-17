@@ -2,16 +2,16 @@ import React from "react";
 import { render, screen, fireEvent, act, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import L from "leaflet";
-import CampusMap, { BuildingDetail } from "../src/components/CampusMap.jsx";
+import CampusMap, { BuildingDetail } from "../src/components/maps/CampusMap.jsx";
 let mockTheme = "light", mockState;
 jest.mock("../src/lib/useUniverse.js", () => {
   const actual = jest.requireActual("../src/lib/useUniverse.js");
   return { ...actual, useUniverse: () => mockState };
 });
 jest.mock("../src/api/client.js", () => ({ api: {} }));
-jest.mock("../src/context/ThemeContext.jsx", () => ({ useTheme: () => ({ theme: mockTheme }) }));
+jest.mock("../src/app/providers/ThemeContext.jsx", () => ({ useTheme: () => ({ theme: mockTheme }) }));
 jest.mock("../src/lib/useFavorites.js", () => ({ useFavorites: () => ({ isFavorite: () => false, toggleFavorite() {}, recordVisit() {} }) }));
-const building = { _id: "building-a", type: "block", name: "Synthetic North Block", latitude: 17.09, longitude: 82.067 };
+const building = { _id: "building-a", type: "block", name: "Synthetic North Block", latitude: 17.09, longitude: 82.067, coordinateVerification: { status: "verified", source: "Synthetic test survey", verifiedAt: "2020-01-01" } };
 const other = { _id: "building-b", type: "block", name: "Synthetic North Annex", latitude: 17.091, longitude: 82.068 };
 beforeEach(() => {
   mockTheme = "light";
@@ -23,12 +23,13 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); jest.restoreAllMocks(); });
 const mount = (entry = "/map") => render(<MemoryRouter initialEntries={[entry]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><CampusMap /></MemoryRouter>);
-test("real Leaflet markers select the correct stable building, support Escape and ignore invalid coordinates", () => {
+test("map has no campus pins and search opens building details with Escape support", () => {
   const marker = jest.spyOn(L, "marker");
   mount();
-  const icon = document.querySelector('[title="Synthetic North Block · coordinates unverified"]');
-  expect(icon).not.toBeNull();
-  fireEvent.click(icon);
+  expect(document.querySelector(".leaflet-marker-icon")).toBeNull();
+  expect(marker).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByRole("textbox", { name: "Search on map" }), { target: { value: "North Block" } });
+  fireEvent.keyDown(screen.getByRole("textbox", { name: "Search on map" }), { key: "Enter" });
   const panel = screen.getByRole("region", { name: "Details for Synthetic North Block" });
   expect(panel.textContent).toContain("Synthetic department");
   fireEvent.click(screen.getByRole("button", { name: "4th" }));
@@ -47,23 +48,24 @@ test("rooms use a list without creating fabricated indoor marker positions", () 
   expect(marker.mock.calls.length).toBe(initial);
   expect(document.querySelector(".indoor-marker")).toBeNull();
 });
-test("map search, URL IDs, tile errors and light/dark tile updates preserve Leaflet", () => {
-  const setUrl = jest.spyOn(L.TileLayer.prototype, "setUrl");
+test("street view uses the linked center and preserves search and URL IDs across theme changes", () => {
   const tiles = jest.spyOn(L, "tileLayer");
-  const redraw = jest.spyOn(L.TileLayer.prototype, "redraw");
+  const map = jest.spyOn(L, "map");
   const view = mount("/map?poi=building-b");
+  expect(map).toHaveBeenCalledWith(expect.any(HTMLElement), expect.objectContaining({ center: [17.091332, 82.068953], zoom: 18 }));
+  expect(tiles).toHaveBeenCalledWith("https://tile.openstreetmap.org/{z}/{x}/{y}.png", expect.objectContaining({ maxZoom: 19 }));
+  expect(document.querySelector("img.leaflet-tile").src).toContain("tile.openstreetmap.org");
+  expect(document.querySelector(".leaflet-control-attribution").textContent).toContain("OpenStreetMap");
+  expect(document.querySelector("svg.campus-layout-svg")).toBeNull();
   expect(screen.getByRole("region", { name: "Details for Synthetic North Annex" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Close building details" }));
   fireEvent.change(screen.getByRole("textbox", { name: "Search on map" }), { target: { value: "North Block" } });
   fireEvent.keyDown(screen.getByRole("textbox", { name: "Search on map" }), { key: "Enter" });
   expect(screen.getByRole("region", { name: "Details for Synthetic North Block" })).toBeTruthy();
+  const callsBeforeTheme = tiles.mock.calls.length;
   mockTheme = "dark";
-  view.rerender(<MemoryRouter><CampusMap /></MemoryRouter>);
-  expect(setUrl.mock.calls.some(([url]) => url.includes("dark_all"))).toBe(true);
-  act(() => tiles.mock.results[0].value.fire("tileerror"));
-  expect(screen.getByRole("alert").textContent).toContain("Some map tiles could not load");
-  fireEvent.click(screen.getByRole("button", { name: "Retry map tiles" }));
-  expect(redraw).toHaveBeenCalled();
+  view.rerender(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><CampusMap /></MemoryRouter>);
+  expect(tiles.mock.calls.length).toBe(callsBeforeTheme);
   fireEvent.click(screen.getByRole("button", { name: "Close building details" }));
   fireEvent.change(screen.getByRole("textbox", { name: "Search on map" }), { target: { value: "no-such-place" } });
   expect(screen.getByText("No places matched your search.")).toBeTruthy();
@@ -73,11 +75,177 @@ test("building details do not invent missing floors or room records", () => {
   expect(screen.getByText("No floor or room information is recorded.")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Ground" })).toBeNull();
 });
-test("map location errors and fullscreen failures are visible", async () => {
+test("location errors stay visible and fullscreen falls back to the viewport", async () => {
   Object.defineProperty(navigator, "geolocation", { configurable: true, value: { getCurrentPosition: (_success, failure) => failure({ code: 1 }) } });
   mount();
   fireEvent.click(screen.getByRole("button", { name: "My location" }));
   expect(screen.getByText(/Location permission was denied/)).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Fullscreen" }));
-  expect(screen.getByText(/Fullscreen is not supported/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
+  expect(screen.getByRole("dialog", { name: "Campus map" }).classList.contains("map-expanded")).toBe(true);
+  expect(document.body.style.overflow).toBe("hidden");
+  fireEvent.click(screen.getByRole("button", { name: "Exit full screen" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.body.style.overflow).toBe("");
+});
+
+test("tile failures are retryable while building details remain available", () => {
+  const tiles = jest.spyOn(L, "tileLayer");
+  const view = mount();
+  const layer = tiles.mock.results[0].value;
+  const redraw = jest.spyOn(layer, "redraw");
+  act(() => layer.fire("tileerror"));
+  expect(screen.getByRole("alert").textContent).toContain("Street map tiles could not load");
+  fireEvent.change(screen.getByRole("textbox", { name: "Search on map" }), { target: { value: "North Block" } });
+  fireEvent.keyDown(screen.getByRole("textbox", { name: "Search on map" }), { key: "Enter" });
+  expect(screen.getByRole("region", { name: "Details for Synthetic North Block" })).toBeTruthy();
+  expect(screen.getAllByRole("link", { name: "OpenStreetMap" }).find(link => link.href.includes("mlat=")).href).toContain("mlat=17.09&mlon=82.067");
+  fireEvent.click(screen.getByRole("button", { name: "Close building details" }));
+  fireEvent.click(screen.getByRole("button", { name: "Retry map" }));
+  expect(redraw).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole("alert")).toBeNull();
+  view.unmount();
+  expect(document.querySelector("img.leaflet-tile")).toBeNull();
+});
+
+test("category filters show places in search results without adding pins", () => {
+  mount();
+  fireEvent.click(screen.getByRole("button", { name: /Blocks/ }));
+  expect(document.querySelectorAll(".map-search-result").length).toBeGreaterThan(3);
+  expect(document.querySelector(".leaflet-marker-icon")).toBeNull();
+});
+
+test("switching satellite and street views replaces tiles and credits without restoring pins", () => {
+  const tiles = jest.spyOn(L, "tileLayer");
+  mount();
+  const streets = tiles.mock.results[0].value;
+  fireEvent.click(screen.getByRole("button", { name: "Satellite" }));
+  expect(streets._map).toBeNull();
+  expect(document.querySelector("img.leaflet-tile").src).toContain("/World_Imagery/MapServer/tile/");
+  fireEvent.click(screen.getByRole("button", { name: "Street map" }));
+  expect(document.querySelector("img.leaflet-tile").src).toContain("tile.openstreetmap.org");
+  expect(document.querySelector(".leaflet-control-attribution").textContent).toContain("OpenStreetMap");
+  expect(document.querySelector(".leaflet-control-attribution").textContent).not.toContain("Esri");
+  fireEvent.click(screen.getByRole("button", { name: "Satellite" }));
+  expect(document.querySelectorAll(".leaflet-tile-container").length).toBe(1);
+  expect(document.querySelector(".leaflet-control-attribution").textContent).toContain("OpenStreetMap");
+  expect(document.querySelector(".leaflet-marker-icon")).toBeNull();
+});
+
+test("published buildings and paths stay usable without campus API data or map tiles", () => {
+  mockState = { data: {}, loading: false, error: "Campus directory unavailable", refresh: jest.fn() };
+  mount();
+  expect(document.querySelectorAll(".osm-road").length).toBeGreaterThan(0);
+  fireEvent.click(screen.getByRole("button", { name: "Show Ramanujan Bhavan", exact: true }));
+  expect(screen.getByRole("region", { name: "Details for Ramanujan Bhavan" }).textContent).toContain("OpenStreetMap place");
+  expect(screen.getByRole("link", { name: "View mapped feature" }).href).toBe("https://www.openstreetmap.org/way/1324023950");
+  fireEvent.click(screen.getByRole("button", { name: "Close building details" }));
+  fireEvent.change(screen.getByRole("textbox", { name: "Search on map" }), { target: { value: "Cotton" } });
+  fireEvent.keyDown(screen.getByRole("textbox", { name: "Search on map" }), { key: "Enter" });
+  expect(screen.getByRole("region", { name: "Details for Cotton Bhavan" })).toBeTruthy();
+});
+
+test("layout supports keyboard selection, hiding geometry, and browsing all mapped places", () => {
+  mount();
+  fireEvent.keyDown(screen.getByRole("button", { name: "Show H block", exact: true }), { key: "Enter" });
+  expect(screen.getByRole("region", { name: "Details for H block" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Close building details" }));
+  fireEvent.click(screen.getByRole("button", { name: "Mapped layout", exact: true }));
+  expect(document.querySelector(".osm-feature")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Browse places", exact: true }));
+  expect(document.querySelectorAll(".map-search-result").length).toBeGreaterThan(100);
+  fireEvent.click(screen.getByRole("button", { name: /Ramanujan Bhavan.*OpenStreetMap/ }));
+  expect(document.querySelector(".osm-feature")).not.toBeNull();
+});
+
+
+test("a rejected native fullscreen request falls back and Escape restores focus", async () => {
+  mount();
+  const element = document.querySelector(".map-shell");
+  element.requestFullscreen = jest.fn().mockRejectedValue(new Error("Fullscreen denied"));
+  const enter = screen.getByRole("button", { name: "Full screen" });
+  enter.focus();
+  await act(async () => fireEvent.click(enter));
+  expect(screen.getByRole("dialog", { name: "Campus map" })).toBeTruthy();
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).toBe(enter);
+  expect(document.body.style.overflow).toBe("");
+});
+
+test("native fullscreen changes keep the exit button and scroll lock in sync", async () => {
+  const view = mount();
+  const element = document.querySelector(".map-shell");
+  let current = null;
+  Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => current });
+  element.requestFullscreen = jest.fn(async () => {
+    current = element;
+    document.dispatchEvent(new Event("fullscreenchange"));
+  });
+  try {
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Full screen" })));
+    expect(element.requestFullscreen).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Exit full screen" })).toBeTruthy();
+    expect(element.classList.contains("map-expanded")).toBe(false);
+    act(() => { current = null; document.dispatchEvent(new Event("fullscreenchange")); });
+    expect(screen.getByRole("button", { name: "Full screen" })).toBeTruthy();
+    expect(document.body.style.overflow).toBe("");
+    element.requestFullscreen = undefined;
+    fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
+    view.unmount();
+    expect(document.body.style.overflow).toBe("");
+  } finally { delete document.fullscreenElement; }
+});
+
+
+test("search resolves duplicate names to the published outline and preserves room links", () => {
+  const directoryBuilding = { ...building, name: "Ramanujan Bhavan", latitude: 17.0898, longitude: 82.067, coordinateVerification: { status: "unverified" } };
+  mockState.data.pois = [directoryBuilding];
+  mount();
+  fireEvent.change(screen.getByRole("textbox", { name: "Search on map" }), { target: { value: "Ramanujan Bhavan" } });
+  expect(document.querySelectorAll(".map-search-result")).toHaveLength(1);
+  fireEvent.keyDown(screen.getByRole("textbox", { name: "Search on map" }), { key: "Enter" });
+  expect(screen.getByRole("region", { name: "Details for Ramanujan Bhavan" }).textContent).toContain("Synthetic department");
+  expect(screen.getByText("Map position from the published OpenStreetMap outline.", { exact: false })).toBeTruthy();
+  const coordinates = L.Map.prototype.flyTo.mock.calls.at(-1)[0];
+  expect(coordinates).not.toEqual([17.0898, 82.067]);
+  fireEvent.click(screen.getByRole("button", { name: "Close building details" }));
+  fireEvent.click(screen.getByRole("button", { name: "Show Ramanujan Bhavan", exact: true }));
+  expect(screen.getByRole("region", { name: "Details for Ramanujan Bhavan" }).textContent).toContain("Synthetic department");
+});
+
+test("unconfirmed directory coordinates do not move the map or draw a destination", () => {
+  mockState.data.pois = [{ ...building, name: "Unknown building", coordinateVerification: { status: "unverified" } }];
+  mount();
+  fireEvent.change(screen.getByRole("textbox", { name: "Search on map" }), { target: { value: "Unknown building" } });
+  fireEvent.keyDown(screen.getByRole("textbox", { name: "Search on map" }), { key: "Enter" });
+  expect(L.Map.prototype.flyTo).not.toHaveBeenCalled();
+  expect(screen.getByText(/This directory entry has no confirmed map location/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Navigate", exact: true }));
+  expect(screen.getByText(/Valid destination coordinates are not available/)).toBeTruthy();
+});
+
+test("navigation draws the road graph, supports different starts and optional nodes, and can minimize", () => {
+  const polylines = jest.spyOn(L, "polyline");
+  mount();
+  fireEvent.change(screen.getByRole("textbox", { name: "Search on map" }), { target: { value: "Ball Canteen" } });
+  fireEvent.keyDown(screen.getByRole("textbox", { name: "Search on map" }), { key: "Enter" });
+  fireEvent.click(screen.getByRole("button", { name: "Navigate", exact: true }));
+  expect(screen.getByRole("heading", { name: "Your walking route" })).toBeTruthy();
+  const drawn = polylines.mock.calls.filter(([, options]) => options?.className === "campus-route-line").at(-1);
+  expect(drawn[0].length).toBeGreaterThan(3);
+  expect(drawn[1].dashArray).toBeUndefined();
+  fireEvent.click(screen.getByRole("checkbox", { name: "Show path nodes" }));
+  expect(document.querySelectorAll(".campus-network-node").length).toBeGreaterThan(100);
+  fireEvent.click(screen.getByRole("checkbox", { name: "Show path nodes" }));
+  expect(document.querySelectorAll(".campus-network-node")).toHaveLength(0);
+  fireEvent.change(screen.getByRole("combobox", { name: "Starting point" }), { target: { value: "osm:way/1324023950" } });
+  const changed = polylines.mock.calls.filter(([, options]) => options?.className === "campus-route-line").at(-1);
+  expect(changed[0][0]).not.toEqual(drawn[0][0]);
+  fireEvent.click(screen.getByRole("button", { name: "Minimize directions" }));
+  expect(screen.queryByRole("region", { name: "Directions to Ball Canteen" })).toBeNull();
+  expect(document.querySelector(".campus-route-line")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Show directions" }));
+  expect(screen.getByRole("region", { name: "Directions to Ball Canteen" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Close directions" }));
+  expect(document.querySelector(".campus-route-line")).toBeNull();
 });

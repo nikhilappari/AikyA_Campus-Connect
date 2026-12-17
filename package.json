@@ -1,0 +1,23 @@
+{
+  "name": "aikya-campus-connect",
+  "private": true,
+  "scripts": {
+    "install:all": "npm ci && npm ci --prefix client && npm ci --prefix server",
+    "dev": "concurrently --kill-others --names backend,frontend --prefix-colors cyan,magenta \"npm:dev:server\" \"npm:dev:client\"",
+    "test": "npm test --prefix client && npm test --prefix server",
+    "test:client": "npm test --prefix client",
+    "test:server": "npm test --prefix server",
+    "build:client": "npm run build --prefix client",
+    "check:server": "npm run check --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "dev:server": "npm run dev --prefix server",
+    "verify": "npm test && npm run build:client && npm run check:server && npm run test:tracking-build --prefix client"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
