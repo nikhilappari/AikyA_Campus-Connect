@@ -1,6 +1,7 @@
 import React from "react";
 import { render, screen, fireEvent, act, cleanup } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import Buildings from "../src/pages/Buildings.jsx";
+import { Route, Routes, MemoryRouter } from "react-router-dom";
 import L from "leaflet";
 import CampusMap, { BuildingDetail } from "../src/components/maps/CampusMap.jsx";
 let mockTheme = "light", mockState;
@@ -248,4 +249,17 @@ test("navigation draws the road graph, supports different starts and optional no
   expect(screen.getByRole("region", { name: "Directions to Ball Canteen" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Close directions" }));
   expect(document.querySelector(".campus-route-line")).toBeNull();
+});
+
+test("DOTT map dot opens its six-floor indoor explorer", () => {
+  render(<MemoryRouter initialEntries={["/map"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <Routes>
+      <Route path="/map" element={<CampusMap />} />
+      <Route path="/map/indoor/dott" element={<Buildings />} />
+    </Routes>
+  </MemoryRouter>);
+  fireEvent.click(screen.getByRole("button", { name: "Show DOTT", exact: true }));
+  expect(screen.getByRole("heading", { name: "DOTT" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "View Level 5" }));
+  expect(screen.getByRole("button", { name: "Hall 5.1" })).toBeTruthy();
 });

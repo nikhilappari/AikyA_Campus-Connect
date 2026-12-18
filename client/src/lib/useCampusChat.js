@@ -1,25 +1,43 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api/client.js";
 export function useCampusChat(initial = []) {
+  const initialRef = useRef(initial);
   const [messages, setMessages] = useState(initial),
-    [loading, setLoading] = useState(false),
-    [allowExternalAI, setExternal] = useState(false);
+    [loading, setLoading] = useState(false);
   const request = useRef(null),
     mounted = useRef(true),
-    busy = useRef(false);
+    busy = useRef(false),
+    previousSource = useRef(null);
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
       request.current?.abort();
+      request.current = null;
+      busy.current = false;
     };
   }, []);
   const send = useCallback(
     async (question) => {
       const text = question.trim();
       if (!text || text.length > 1000 || busy.current) return;
-      const external = allowExternalAI;
-      setExternal(false);
+      const source = previousSource.current;
+      const pronoun = /\b(?:it|its|that place|this place|them|their)\b/;
+      const followUp = pronoun.test(text) ||
+        /\b(?:get|go) there\b/i.test(text) ||
+        /^(?:(?:and )?(?:what (?:are|is) (?:the )?)?(?:hours|timings?|opening hours|closing time|location|price|schedule|address|directions))[?.! ]*$/i.test(text);
+      const subject = source && {
+        Faculty: "faculty",
+        Department: "department",
+        BusRoute: "bus route",
+        Event: "event",
+        PointOfInterest: source.path === "/hostels" ? "hostel" : source.path === "/canteen" ? "shop" : "",
+      }[source.type];
+      const message = followUp && source && !text.toLowerCase().includes(source.label.toLowerCase())
+        ? `${text} — ${subject || ""} ${source.label}`.trim()
+        : text;
+      const requestText = message.length <= 1000 ? message : text;
+      previousSource.current = null;
       busy.current = true;
       setLoading(true);
       setMessages((previous) => [...previous, { role: "user", text }]);
@@ -28,10 +46,13 @@ export function useCampusChat(initial = []) {
       const timeout = setTimeout(() => controller.abort(), 18000);
       try {
         const result = await api.sendChatMessage(
-          text,
-          external,
+          requestText,
+          true,
           controller.signal,
         );
+        if (!mounted.current || request.current !== controller) return;
+        if (result.status === "answered" && result.sources?.length === 1)
+          previousSource.current = result.sources[0];
         if (mounted.current)
           setMessages((previous) => [
             ...previous,
@@ -39,15 +60,16 @@ export function useCampusChat(initial = []) {
               role: "answer",
               text: result.answer,
               status: result.status,
+              providerStatus: result.providerStatus,
               notices: result.notices || [],
               sources: result.sources || [],
               retryable: result.retryable,
-              question: text,
+              question: requestText,
               escalated: result.escalated,
             },
           ]);
       } catch (error) {
-        if (mounted.current)
+        if (mounted.current && request.current === controller)
           setMessages((previous) => [
             ...previous,
             {
@@ -62,16 +84,27 @@ export function useCampusChat(initial = []) {
               sources: [],
               retryable:
                 !error.status || error.status === 429 || error.status >= 500,
-              question: text,
+              question: requestText,
             },
           ]);
       } finally {
         clearTimeout(timeout);
-        busy.current = false;
-        if (mounted.current) setLoading(false);
+        if (request.current === controller) {
+          request.current = null;
+          busy.current = false;
+          if (mounted.current) setLoading(false);
+        }
       }
     },
-    [allowExternalAI],
+    [],
   );
-  return { messages, loading, send, allowExternalAI, setExternal };
+  const reset = useCallback(() => {
+    request.current?.abort();
+    request.current = null;
+    previousSource.current = null;
+    busy.current = false;
+    setLoading(false);
+    setMessages(initialRef.current);
+  }, []);
+  return { messages, loading, send, reset };
 }
