@@ -26,7 +26,8 @@
 .campus-page-heading h1 > span { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-style: italic; color: var(--atlas-accent); }
 .campus-page-heading p { color: var(--text-weak); font-size: 13px; line-height: 1.6; max-width: 450px; margin: 0; }
 .campus-view-tabs { display: flex; padding: 5px; background: var(--atlas-paper); border: 1px solid var(--atlas-line); border-radius: 14px; flex-shrink: 0; box-shadow: 0 3px 10px #143a2b04; }
-.campus-view-tab { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 11px 14px; background: transparent; color: var(--atlas-muted); border: 0; border-radius: 10px; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s; }
+.campus-view-tab-group { display: flex; }
+.campus-view-tab { text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 11px 14px; background: transparent; color: var(--atlas-muted); border: 0; border-radius: 10px; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s; }
 .campus-view-tab.active { background: var(--atlas-ink); color: var(--atlas-panel); box-shadow: 0 3px 8px #173b2514; }
 .campus-page-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 3px 8px; color: var(--atlas-muted); font-size: 11px; }
 .campus-page-footer > span { font-family: Georgia, serif; font-size: 13px; font-style: italic; }
@@ -165,7 +166,7 @@
   .campus-page-eyebrow { font-size: 8px; }
   .campus-page-heading h1 { font-size: 35px; margin: 9px 0; }
   .campus-page-heading p { font-size: 11px; max-width: 290px; }
-  .campus-view-tabs { display: inline-flex; margin-top: 17px; border-radius: 12px; }
+  .campus-view-tabs { display: inline-flex; flex-wrap: wrap; max-width: 100%; margin-top: 17px; border-radius: 12px; }
   .campus-view-tab { font-size: 10px; padding: 9px 12px; }
   .campus-page-footer { flex-wrap: wrap; gap: 8px; padding-bottom: 22px; }
   .campus-page-footer > span { font-size: 12px; }

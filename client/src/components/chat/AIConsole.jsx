@@ -1,18 +1,15 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Sparkles, Send, Mic, Paperclip, ArrowRight } from "lucide-react";
+import { Sparkles, Send, Mic, Paperclip, ArrowRight, RotateCcw } from "lucide-react";
 import { useCampusChat } from "../../lib/useCampusChat.js";
-import ChatEvidence, {
-  ExternalAIConsent,
-  evidenceCard,
-} from "./ChatEvidence.jsx";
+import ChatEvidence, { evidenceCard } from "./ChatEvidence.jsx";
 import { default as ResultCard } from "./resultCards.jsx";
 import AIOrb from "./AIOrb.jsx";
 import { useToast } from "../../app/providers/ToastContext.jsx";
 
 const SUGGESTIONS = [
-  { label: "Find my classroom", q: "Where is the academic block?" },
+  { label: "Find academic buildings", q: "List academic buildings" },
   { label: "Where is the library?", q: "Where is the library?" },
   { label: "Check today's events", q: "What events are happening today?" },
   { label: "Find available faculty", q: "Is any faculty available now?" },
@@ -33,8 +30,7 @@ export default function AIConsole({ data }) {
     messages: history,
     loading,
     send: sendRequest,
-    allowExternalAI,
-    setExternal,
+    reset,
   } = useCampusChat();
   const messages = history.map((message) => ({
     ...message,
@@ -43,6 +39,14 @@ export default function AIConsole({ data }) {
   const [input, setInput] = useState("");
 
   const inputRef = useRef(null);
+  const convoRef = useRef(null);
+
+  useEffect(() => {
+    convoRef.current?.scrollTo?.({
+      top: convoRef.current.scrollHeight,
+      behavior: "smooth",
+    });
+  }, [messages.length, loading]);
 
   async function send(text) {
     const trimmed = (text ?? input ?? "").trim();
@@ -58,7 +62,7 @@ export default function AIConsole({ data }) {
   const showWelcome = messages.length === 0;
 
   return (
-    <div className="ai-hero">
+    <div className={`ai-hero ${showWelcome ? "" : "ai-hero-chatting"}`}>
       <div className="ai-hero-head">
         <span className="ai-avatar" style={{ width: 40, height: 40 }}>
           <Sparkles size={18} />
@@ -69,14 +73,28 @@ export default function AIConsole({ data }) {
             Campus answers from recorded information
           </div>
         </div>
-        <span className="live-pill" style={{ marginLeft: "auto" }}>
-          <span className="pulse-dot" />{" "}
-          {loading ? "Checking records" : "Campus record search"}
-        </span>
+        <div className="ai-hero-actions">
+          <span className="live-pill">
+            <span className="pulse-dot" />{" "}
+            {loading ? "Checking records" : "Campus record search"}
+          </span>
+          {!showWelcome && (
+            <button
+              type="button"
+              className="ai-head-btn"
+              onClick={reset}
+              title="New chat"
+              aria-label="New chat"
+            >
+              <RotateCcw size={14} />
+              <span>New chat</span>
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="ai-hero-body">
-        <AIOrb />
+        {showWelcome && <AIOrb />}
 
         <AnimatePresence mode="wait">
           {showWelcome ? (
@@ -113,6 +131,7 @@ export default function AIConsole({ data }) {
           ) : (
             <motion.div
               key="convo"
+              ref={convoRef}
               className="convo"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -120,36 +139,45 @@ export default function AIConsole({ data }) {
               {messages.map((m, i) => (
                 <motion.div
                   key={i}
+                  className={`convo-item ${m.role === "user" ? "is-user" : "is-ai"}`}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
+                  transition={{ duration: 0.25 }}
                 >
                   {m.role === "user" ? (
                     <div className="msg msg-user">{m.text}</div>
                   ) : (
-                    <>
-                      <div className="msg msg-ai">{m.text}</div>
-                      <ChatEvidence
-                        message={m}
-                        onRetry={send}
-                        onClarify={send}
-                        loading={loading}
-                      />
-                      {m.card && (
-                        <ResultCard
-                          kind={m.card.kind}
-                          item={m.card.item}
-                          onNavigate={(item, info) =>
-                            info ? goToInfo(item) : goToMap(item)
-                          }
+                    <div className="msg-ai-row">
+                      <span className="ai-mini-avatar" aria-hidden="true">
+                        <Sparkles size={13} />
+                      </span>
+                      <div className="msg-ai-content">
+                        <div className="msg msg-ai">{m.text}</div>
+                        <ChatEvidence
+                          message={m}
+                          onRetry={send}
+                          onClarify={send}
+                          loading={loading}
                         />
-                      )}
-                    </>
+                        {m.card && (
+                          <ResultCard
+                            kind={m.card.kind}
+                            item={m.card.item}
+                            onNavigate={(item, info) =>
+                              info ? goToInfo(item) : goToMap(item)
+                            }
+                          />
+                        )}
+                      </div>
+                    </div>
                   )}
                 </motion.div>
               ))}
               {loading && (
                 <div className="ai-thinking" role="status" aria-live="polite">
+                  <span className="ai-mini-avatar" aria-hidden="true">
+                    <Sparkles size={13} />
+                  </span>
                   <span className="ai-dots">
                     <span />
                     <span />
@@ -164,11 +192,6 @@ export default function AIConsole({ data }) {
       </div>
 
       <div className="console">
-        <ExternalAIConsent
-          checked={allowExternalAI}
-          onChange={setExternal}
-          disabled={loading}
-        />
         <form
           className="console-field"
           onSubmit={(e) => {

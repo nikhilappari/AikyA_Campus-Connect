@@ -1,20 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bot, Send, X, ExternalLink, Sparkles } from "lucide-react";
+import { Send, X, Sparkles, RotateCcw } from "lucide-react";
 import { useCampusChat } from "../../lib/useCampusChat.js";
-import ChatEvidence, {
-  ExternalAIConsent,
-  evidenceCard,
-} from "./ChatEvidence.jsx";
+import ChatEvidence, { evidenceCard } from "./ChatEvidence.jsx";
 import { useUniverse } from "../../lib/useUniverse.js";
 import { default as SharedResultCard } from "./resultCards.jsx";
 
 const STARTERS = [
   "📚 Find the library",
-  "🍔 Find food",
+  "🍔 List food options",
   "👨‍🏫 Find faculty",
-  "🚌 Check buses",
+  "🚌 List bus routes",
 ];
 
 export default function ChatWidget() {
@@ -25,8 +22,7 @@ export default function ChatWidget() {
     messages: history,
     loading,
     send: sendRequest,
-    allowExternalAI,
-    setExternal,
+    reset,
   } = useCampusChat([
     {
       role: "assistant",
@@ -57,11 +53,11 @@ export default function ChatWidget() {
   return (
     <>
       <button
-        className="ai-fab"
+        className={`ai-fab ${open ? "is-open" : ""}`}
         onClick={() => setOpen((o) => !o)}
         aria-label="Open AIKYA AI"
       >
-        {open ? <X size={24} /> : <Sparkles size={24} />}
+        {open ? <X size={22} /> : <Sparkles size={22} />}
         <span className="ai-status" />
       </button>
 
@@ -76,47 +72,82 @@ export default function ChatWidget() {
           >
             <div className="ai-panel-head">
               <div className="ai-avatar">
-                <Sparkles size={19} />
+                <Sparkles size={18} />
               </div>
-              <div>
+              <div className="ai-panel-head-text">
                 <strong
                   style={{ fontFamily: "var(--font-display)", fontSize: 15 }}
                 >
                   AIKYA AI
                 </strong>
-                <div className="muted" style={{ fontSize: 11.5 }}>
-                  Campus Intelligence
+                <div className="ai-panel-subtitle">
+                  <span className="pulse-dot" />
+                  <span>{loading ? "Checking records…" : "Campus Intelligence"}</span>
                 </div>
+              </div>
+              <div className="ai-panel-head-actions">
+                {messages.length > 1 && (
+                  <button
+                    type="button"
+                    className="ai-icon-btn"
+                    onClick={reset}
+                    title="New chat"
+                    aria-label="New chat"
+                  >
+                    <RotateCcw size={15} />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="ai-icon-btn"
+                  onClick={() => setOpen(false)}
+                  title="Close chat"
+                  aria-label="Close chat"
+                >
+                  <X size={16} />
+                </button>
               </div>
             </div>
 
             <div className="ai-panel-messages" ref={scrollRef}>
               {messages.map((m, i) =>
-                m.role === "assistant" || m.role === "user" ? (
-                  <div key={i} className={`ai-bubble ${m.role}`}>
+                m.role === "user" ? (
+                  <div key={i} className="ai-bubble user">
                     {m.text}
                   </div>
                 ) : (
-                  <div key={i}>
-                    <div className="ai-bubble assistant">{m.text}</div>
-                    <ChatEvidence
-                      message={m}
-                      onRetry={sendMessage}
-                      onClarify={sendMessage}
-                      loading={loading}
-                    />
-                    {m.card && (
-                      <SharedResultCard
-                        kind={m.card.kind}
-                        item={m.card.item}
-                        onNavigate={(item, info) => goTo(item, info)}
-                      />
-                    )}
+                  <div key={i} className="ai-msg-row">
+                    <span className="ai-mini-avatar" aria-hidden="true">
+                      <Sparkles size={12} />
+                    </span>
+                    <div className="ai-msg-stack">
+                      <div className="ai-bubble assistant">{m.text}</div>
+                      {m.role !== "assistant" && (
+                        <>
+                          <ChatEvidence
+                            message={m}
+                            onRetry={sendMessage}
+                            onClarify={sendMessage}
+                            loading={loading}
+                          />
+                          {m.card && (
+                            <SharedResultCard
+                              kind={m.card.kind}
+                              item={m.card.item}
+                              onNavigate={(item, info) => goTo(item, info)}
+                            />
+                          )}
+                        </>
+                      )}
+                    </div>
                   </div>
                 ),
               )}
               {loading && (
                 <div className="ai-thinking" role="status" aria-live="polite">
+                  <span className="ai-mini-avatar" aria-hidden="true">
+                    <Sparkles size={12} />
+                  </span>
                   <span className="ai-dots">
                     <span />
                     <span />
@@ -141,29 +172,30 @@ export default function ChatWidget() {
               </div>
             )}
 
-            <ExternalAIConsent
-              checked={allowExternalAI}
-              onChange={setExternal}
-              disabled={loading}
-            />
-            <form
-              className="ai-panel-input"
-              onSubmit={(e) => {
-                e.preventDefault();
-                sendMessage(input);
-              }}
-            >
-              <input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                aria-label="Ask campus assistant"
-                maxLength={1000}
-                placeholder="Ask anything about the campus…"
-              />
-              <button type="submit" disabled={loading} aria-label="Send">
-                <Send size={17} />
-              </button>
-            </form>
+            <div className="ai-panel-dock">
+              <form
+                className="ai-panel-input"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  sendMessage(input);
+                }}
+              >
+                <input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  aria-label="Ask campus assistant"
+                  maxLength={1000}
+                  placeholder="Ask anything about the campus…"
+                />
+                <button
+                  type="submit"
+                  disabled={loading || !input.trim()}
+                  aria-label="Send"
+                >
+                  <Send size={16} />
+                </button>
+              </form>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

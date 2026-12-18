@@ -90,19 +90,38 @@ function createChatRouter({
       try {
         result = await bounded(
           async (signal) => {
+            if (/^(?:hi|hello|hey|good morning|good afternoon|good evening|thanks|thank you|help|who are you|what are you|what is your name|tell me about yourself|how are you|what can you do|what do you do|how do you work|how can you help(?: me)?|what can you help(?: me)? with)[?!. ]*$/i.test(message.trim()) ||
+                /^(?:(?:can you )?tell me about|what is|what can you tell me about) (?:the )?(?:aditya (?:university|college|campus)|aikya|this campus)[?.! ]*$/i.test(message.trim())) {
+              return {
+                answer: "Hello! I am AIKYA, your campus assistant. I can help you find campus buildings, departments, faculty, food, bus routes and events. Try asking where the CSE department is, when the library opens, or which buses go to Kakinada.",
+                status: "answered",
+                providerStatus: "local",
+                retryable: false,
+                escalated: false,
+                sources: [],
+                notices: [],
+              };
+            }
             let context;
             try {
-              context = validatedContext(
-                (
-                  await bounded(
-                    (child) =>
-                      retrieveCampusContext(message, { signal: child }),
-                    3000,
-                    signal,
-                    "RETRIEVAL_TIMEOUT",
-                  )
-                ).context,
+              const retrieved = await bounded(
+                (child) => retrieveCampusContext(message, { signal: child }),
+                3000,
+                signal,
+                "RETRIEVAL_TIMEOUT",
               );
+              context = validatedContext(retrieved.context);
+              if (Number.isSafeInteger(retrieved.departmentCount) && retrieved.departmentCount >= 0) {
+                return {
+                  answer: `The campus directory contains ${retrieved.departmentCount} department records. You can view the complete list in Departments.`,
+                  status: "answered",
+                  providerStatus: "local",
+                  retryable: false,
+                  escalated: false,
+                  sources: [],
+                  notices: [],
+                };
+              }
             } catch {
               return {
                 answer: ai.FALLBACK_MESSAGE,
@@ -121,8 +140,7 @@ function createChatRouter({
             if (
               allowExternalAI &&
               !sensitiveQuestion(message) &&
-              !context.clarification &&
-              context.facts.some((fact) => fact.externalAllowed)
+              !context.clarification
             ) {
               try {
                 selection = await answerCampusQuestion({
@@ -130,17 +148,18 @@ function createChatRouter({
                   context,
                   signal,
                 });
-                // Enforce evidence membership again at the route boundary, including injected services.
                 if (
                   !selection ||
-                  !Array.isArray(selection.factIds) ||
-                  selection.factIds.length > 8 ||
-                  selection.factIds.some(
-                    (id) =>
-                      !context.facts.some(
-                        (fact) => fact.id === id && fact.externalAllowed,
-                      ),
-                  )
+                  typeof selection.answer !== "string" ||
+                  !selection.answer.trim() ||
+                  (selection.factIds !== undefined &&
+                    (!Array.isArray(selection.factIds) ||
+                      selection.factIds.some(
+                        (id) =>
+                          !context.facts.some(
+                            (fact) => fact.id === id && fact.externalAllowed,
+                          ),
+                      )))
                 )
                   throw new Error("Invalid selection");
                 providerStatus = "used";
@@ -152,20 +171,29 @@ function createChatRouter({
               }
             } else if (allowExternalAI && sensitiveQuestion(message))
               providerStatus = "privacy_local_only";
-            const answer = renderAnswer(context, selection?.factIds);
+            const answer =
+              providerStatus === "used"
+                ? selection.answer.trim()
+                : renderAnswer(context, selection?.factIds);
+            const missingEvidence =
+              providerStatus !== "used" &&
+              answer === UNAVAILABLE &&
+              !context.clarification;
             const status = context.clarification
               ? "clarification"
-              : answer === UNAVAILABLE
-                ? "unavailable"
-                : "answered";
+              : providerStatus === "used"
+                ? "answered"
+                : answer === UNAVAILABLE
+                  ? "unavailable"
+                  : "answered";
             const usedSources = context.clarification
               ? context.sources
               : context.sources.filter((source) =>
                   context.facts.some(
                     (fact) =>
                       fact.sourceId === source.id &&
-                      (selection
-                        ? selection.factIds.includes(fact.id)
+                      (providerStatus === "used"
+                        ? fact.externalAllowed
                         : context.facts.slice(0, 8).includes(fact)),
                   ),
                 );
@@ -175,7 +203,10 @@ function createChatRouter({
               "privacy_local_only",
             ].includes(providerStatus);
             return {
-              answer: [answer, ...context.notices].join("\n"),
+              answer: [answer, ...context.notices,
+                ...(missingEvidence && !context.notices.length
+                  ? ["Try including a building, department, person, bus destination, or shop name so I can find the matching campus record."] : []),
+              ].join("\n"),
               status,
               providerStatus,
               retryable:

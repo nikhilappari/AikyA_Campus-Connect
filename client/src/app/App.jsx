@@ -1,11 +1,12 @@
 import { lazy, Suspense } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import AppShell from "./AppShell.jsx";
 import AppLoading from "./AppLoading.jsx";
 
 const Landing = lazy(() => import("../pages/Landing.jsx"));
 const Dashboard = lazy(() => import("../pages/Dashboard.jsx"));
 const CampusMapPage = lazy(() => import("../pages/CampusMap.jsx"));
+const Buildings = lazy(() => import("../pages/Buildings.jsx"));
 const Faculty = lazy(() => import("../pages/Faculty.jsx"));
 const Departments = lazy(() => import("../pages/Departments.jsx"));
 const Projects = lazy(() => import("../pages/Projects.jsx"));
@@ -26,6 +27,8 @@ export default function App() {
         <Route element={<AppShell />}>
           <Route index element={<Dashboard />} />
           <Route path="map" element={<CampusMapPage />} />
+          <Route path="map/indoor/dott" element={<Buildings />} />
+          <Route path="buildings" element={<Navigate to="/map" replace />} />
           <Route path="faculty" element={<Faculty />} />
           <Route path="departments" element={<Departments />} />
           <Route path="projects" element={<Projects />} />

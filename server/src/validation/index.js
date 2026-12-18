@@ -73,6 +73,6 @@ const login = z.strictObject({
   password: z.string().min(1).max(1024),
   accountType: z.enum(["admin", "faculty", "coordinator", "hod", "student", "shop_owner", "auto"]).optional(),
 });
-const chat = z.strictObject({ message: text(1000).min(1), allowExternalAI: z.boolean().optional().default(false) });
+const chat = z.strictObject({ message: text(1000).min(1), allowExternalAI: z.boolean().optional().default(true) });
 const timetableBody = z.union([z.strictObject({ timetable, onLeave: z.boolean().optional() }), timetable]);
 module.exports = { z, id, text, shapes, selfFields, parse, recordBody, checkRecord, validateId, querySchema, validateQuery, login, chat, timetableBody };

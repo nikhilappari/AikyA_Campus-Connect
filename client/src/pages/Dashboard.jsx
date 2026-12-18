@@ -1,9 +1,8 @@
 import { useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Navigation, Users, UtensilsCrossed, BookOpen, Bus, CalendarDays, Star, Clock, Sparkles } from "lucide-react";
 import { useUniverse } from "../lib/useUniverse.js";
 import { useFavorites } from "../lib/useFavorites.js";
-import CampusMap from "../components/maps/CampusMap.jsx";
 import AIConsole from "../components/chat/AIConsole.jsx";
 import { Counter, EmptyState } from "../components/common/ui.jsx";
 import { motion } from "framer-motion";
@@ -26,7 +25,6 @@ const CAT_ICON = {
 
 export default function Dashboard() {
   const { data, loading, error, errors, statuses, refresh } = useUniverse();
-  const navigate = useNavigate();
   const { favorites, recents } = useFavorites();
   const pois = data.pois || [];
   const buses = data.buses || [];
@@ -93,22 +91,10 @@ export default function Dashboard() {
           </motion.div>
         </div>
 
-        {/* Middle — AI hero + live campus */}
+        {/* Middle — AI hero */}
         <div className="dash-col dash-col-mid">
           <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12, duration: 0.5 }}>
             <AIConsole data={data} />
-          </motion.div>
-
-          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.5 }}>
-            <div className="rich-card live-card" style={{ padding: 0 }}>
-              <div className="live-head">
-                <h3 style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span className="live-pill" style={{ padding: "4px 10px" }}><span className="pulse-dot" /></span>
-                  Campus map · coordinates unverified unless confirmed
-                </h3>
-              </div>
-              <CampusMap mode="dashboard" onNavigate={(poi) => navigate(mapLink(poi, pois))} />
-            </div>
           </motion.div>
         </div>
 
