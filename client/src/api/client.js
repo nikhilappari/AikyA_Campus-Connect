@@ -220,6 +220,64 @@ export const api = {
   updateFacultyTimetable: (id, timetable, onLeave) =>
     request(`/faculty/${id}/timetable`, { method: "PUT", body: JSON.stringify({ timetable, onLeave }) }),
 
+  // Smart Attendance Permission & Automated Attendance System
+  getAttendanceStudentProfile: () => request("/attendance-permissions/me"),
+  uploadAttendanceProof: (file) => {
+    const fd = new FormData();
+    fd.append("proof", file);
+    return uploadMultipart("/attendance-permissions/upload-proof", fd);
+  },
+  downloadAttendanceProof: (id, filename) => downloadFile(`/attendance-permissions/${id}/proof`, filename || "permission-proof"),
+  createAttendancePermission: (body) => request("/attendance-permissions", { method: "POST", body: JSON.stringify(body) }),
+  getMyAttendancePermissions: () => request("/attendance-permissions/my-requests"),
+  getAttendancePermissionHistory: () => request("/attendance-permissions/history"),
+  getAttendancePermissionDetail: (id) => request(`/attendance-permissions/${id}`),
+  respondPermissionClarification: (id, clarificationResponse) =>
+    request(`/attendance-permissions/${id}/clarification-response`, { method: "PATCH", body: JSON.stringify({ clarificationResponse }) }),
+  cancelAttendancePermission: (id) =>
+    request(`/attendance-permissions/${id}/cancel`, { method: "PATCH", body: JSON.stringify({}) }),
+
+  getHodPendingPermissions: () => request("/attendance-permissions/hod/pending"),
+  getHodAllPermissions: (params = {}) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v && v !== "all")).toString();
+    return request(`/attendance-permissions/hod/all${qs ? `?${qs}` : ""}`);
+  },
+  approveAttendancePermission: (id) =>
+    request(`/attendance-permissions/${id}/approve`, { method: "PATCH", body: JSON.stringify({}) }),
+  rejectAttendancePermission: (id, rejectionReason) =>
+    request(`/attendance-permissions/${id}/reject`, { method: "PATCH", body: JSON.stringify({ rejectionReason }) }),
+  requestPermissionClarification: (id, clarificationNote) =>
+    request(`/attendance-permissions/${id}/clarification`, { method: "PATCH", body: JSON.stringify({ clarificationNote }) }),
+
+  getFacultyAttendanceTimetable: () => request("/attendance-permissions/faculty/timetable"),
+  getFacultyTodayPermissions: () => request("/attendance-permissions/faculty/today"),
+  getFacultyUpcomingPermissions: () => request("/attendance-permissions/faculty/upcoming"),
+  getFacultyHistoryPermissions: () => request("/attendance-permissions/faculty/history"),
+
+  getAttendanceSessions: (date) => request(`/attendance/sessions${date ? `?date=${encodeURIComponent(date)}` : ""}`),
+  openAttendanceSession: (timetableSlotId, sessionDate) =>
+    request("/attendance/sessions/open", { method: "POST", body: JSON.stringify({ timetableSlotId, sessionDate }) }),
+  getAttendanceSession: (sessionId) => request(`/attendance/sessions/${sessionId}`),
+  saveAttendanceRecords: (sessionId, records) =>
+    request(`/attendance/sessions/${sessionId}/records`, { method: "POST", body: JSON.stringify({ records }) }),
+  finalizeAttendanceSession: (sessionId) =>
+    request(`/attendance/sessions/${sessionId}/finalize`, { method: "POST", body: JSON.stringify({}) }),
+  verifyRetrospectiveAttendance: (sessionId, body) =>
+    request(`/attendance/sessions/${sessionId}/retrospective-verify`, { method: "POST", body: JSON.stringify(body) }),
+
+  getAdminPermissionAnalytics: () => request("/attendance-permissions/admin/analytics"),
+  getAdminAllPermissions: (params = {}) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v && v !== "all")).toString();
+    return request(`/attendance-permissions/admin/all${qs ? `?${qs}` : ""}`);
+  },
+  getAdminAttendanceConfig: () => request("/attendance-permissions/admin/config"),
+  saveDepartmentRollConfig: (body) =>
+    request("/attendance-permissions/admin/roll-configs", { method: "POST", body: JSON.stringify(body) }),
+  saveDepartmentHod: (body) =>
+    request("/attendance-permissions/admin/hods", { method: "POST", body: JSON.stringify(body) }),
+  saveTimetableSlot: (body) =>
+    request("/attendance-permissions/admin/timetable-slots", { method: "POST", body: JSON.stringify(body) }),
+
   // Admin mutations (writes require admin token)
   create: (resource, data) =>
     request(`/${resource}`, { method: "POST", body: JSON.stringify(data) }),

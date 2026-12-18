@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const { signToken, requireAuth } = require("../middleware/auth");
 const DefaultFaculty = require("../models/Faculty");
 const DefaultStudent = require("../models/Student");
+const DefaultHod = require("../models/Hod");
 const { asyncRoute, HttpError } = require("../middleware/errors");
 const { parse, login, validateQuery } = require("../validation");
 
@@ -11,7 +12,7 @@ function canQueryModel(Model) {
   return Boolean(Model && (Model.records || mongoose.connection.readyState === 1));
 }
 
-function createAuthRouter(Faculty = DefaultFaculty, limiter, ShopOwner, verifyDriver, Student = DefaultStudent) {
+function createAuthRouter(Faculty = DefaultFaculty, limiter, ShopOwner, verifyDriver, Student = DefaultStudent, Hod = DefaultHod) {
   const router = express.Router();
   // Cache only the configured admin hash; bcrypt comparisons never block the event loop.
   const configuredPassword = process.env.ADMIN_PASSWORD;
@@ -66,6 +67,37 @@ function createAuthRouter(Faculty = DefaultFaculty, limiter, ShopOwner, verifyDr
       }
       if (accountType === "faculty" || accountType === "coordinator") {
         throw new HttpError(401, "Invalid email or password");
+      }
+    }
+
+    if (accountType === "auto" || accountType === "hod") {
+      if (canQueryModel(Hod)) {
+        const emailLower = username.toLowerCase();
+        const codeUpper = username.toUpperCase();
+        const hod = await Hod.findOne({ $or: [{ email: emailLower }, { hodCode: codeUpper }] })
+          .select("+passwordHash")
+          .maxTimeMS(3000);
+        if (hod?.passwordHash && hod.status === "active" && await bcrypt.compare(password, hod.passwordHash)) {
+          return res.json({
+            token: signToken({
+              role: "hod",
+              sub: String(hod._id),
+              username: hod.email,
+              departmentId: String(hod.departmentId),
+              tokenVersion: hod.tokenVersion || 0,
+            }),
+            role: "hod",
+            username: hod.email,
+            name: hod.name,
+            hodId: String(hod._id),
+            hodCode: hod.hodCode,
+            designation: hod.designation,
+            departmentId: String(hod.departmentId),
+          });
+        }
+      }
+      if (accountType === "hod") {
+        throw new HttpError(401, "Invalid HOD email/ID or password");
       }
     }
 
@@ -125,6 +157,16 @@ function createAuthRouter(Faculty = DefaultFaculty, limiter, ShopOwner, verifyDr
       extra.classSectionId = String(student.classSectionId);
       extra.academicYearId = student.academicYearId ? String(student.academicYearId) : undefined;
       extra.semesterId = student.semesterId ? String(student.semesterId) : undefined;
+    } else if (role === "hod" && canQueryModel(Hod)) {
+      const hod = await Hod.findById(sub).maxTimeMS(2000);
+      if (!hod || hod.status !== "active" || (hod.tokenVersion || 0) !== (req.admin.tokenVersion || 0)) {
+        throw new HttpError(401, "HOD account is inactive; sign in again");
+      }
+      extra.name = hod.name;
+      extra.hodId = String(hod._id);
+      extra.hodCode = hod.hodCode;
+      extra.designation = hod.designation;
+      extra.departmentId = String(hod.departmentId);
     } else if ((role === "faculty" || role === "coordinator") && canQueryModel(Faculty)) {
       const faculty = await Faculty.findById(sub).maxTimeMS(2000);
       if (faculty) {

@@ -6,9 +6,11 @@ const AuthContext = createContext(null);
 function normalizeUser(data) {
   const id = data.role === "faculty" || data.role === "coordinator"
     ? data.facultyId || data.sub
-    : data.role === "student"
-      ? data.studentId || data.sub
-      : data.sub;
+    : data.role === "hod"
+      ? data.hodId || data.sub
+      : data.role === "student"
+        ? data.studentId || data.sub
+        : data.sub;
   return {
     username: data.username,
     role: data.role,
@@ -16,6 +18,9 @@ function normalizeUser(data) {
     name: data.name,
     rollNumber: data.rollNumber,
     facultyId: data.facultyId,
+    hodId: data.hodId,
+    hodCode: data.hodCode,
+    designation: data.designation,
     studentId: data.studentId,
     departmentId: data.departmentId,
     departmentName: data.departmentName,

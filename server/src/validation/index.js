@@ -71,7 +71,7 @@ function validateQuery(schema = z.strictObject({})) {
 const login = z.strictObject({
   username: required.max(254),
   password: z.string().min(1).max(1024),
-  accountType: z.enum(["admin", "faculty", "coordinator", "student", "shop_owner", "auto"]).optional(),
+  accountType: z.enum(["admin", "faculty", "coordinator", "hod", "student", "shop_owner", "auto"]).optional(),
 });
 const chat = z.strictObject({ message: text(1000).min(1), allowExternalAI: z.boolean().optional().default(false) });
 const timetableBody = z.union([z.strictObject({ timetable, onLeave: z.boolean().optional() }), timetable]);

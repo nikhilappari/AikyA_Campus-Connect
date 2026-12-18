@@ -1581,6 +1581,9 @@ a.chip { text-decoration: none; }
 .admin-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .admin-field > span { color: var(--text-weak); font-weight: 600; }
 .admin-field input, .admin-field select, .admin-field textarea { background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 8px 10px; font-size: 14px; color: var(--text); }
+select { color-scheme: dark; }
+[data-theme="light"] select { color-scheme: light; }
+select option, .admin-field select option { background: var(--bg-bot, #0c172a); color: var(--text, #eef4ff); }
 .admin-check { flex-direction: row; align-items: center; gap: 8px; }
 .admin-form-actions { grid-column: 1 / -1; display: flex; gap: 10px; }
 .admin-stops-row { display: flex; gap: 8px; }
