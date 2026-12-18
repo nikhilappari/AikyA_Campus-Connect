@@ -17,20 +17,19 @@ const submit = () => {
   fireEvent.change(screen.getByRole("textbox", { name: "Ask AIKYA AI" }), { target: { value: "Find library" } });
   fireEvent.click(screen.getByRole("button", { name: "Send message" }));
 };
-test("loading, local default, unavailable and retry preserve explicit one-question consent", async () => {
+test("loading, AI default, unavailable and retry work without a consent checkbox", async () => {
   let resolve;
   api.sendChatMessage.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
   api.sendChatMessage.mockResolvedValue({ answer: "Recorded library", status: "answered", sources: [] });
   mount();
-  fireEvent.click(screen.getByRole("checkbox"));
+  expect(screen.queryByRole("checkbox")).toBeNull();
   submit();
   expect(screen.getByText("Checking records")).toBeTruthy();
   expect(api.sendChatMessage.mock.calls[0][1]).toBe(true);
-  expect(screen.getByRole("checkbox").checked).toBe(false);
   resolve({ answer: "No record", status: "unavailable", retryable: true, sources: [] });
   fireEvent.click(await screen.findByRole("button", { name: "Retry question" }));
   await screen.findByText("Recorded library");
-  expect(api.sendChatMessage.mock.calls[1][1]).toBe(false);
+  expect(api.sendChatMessage.mock.calls[1][1]).toBe(true);
   expect(api.sendChatMessage.mock.calls[1][2]).toBeInstanceOf(AbortSignal);
 });
 test("network failures show safe retry text and abort pending requests on unmount", async () => {
@@ -53,4 +52,35 @@ test("clarification uses source labels, rejects external links and never fabrica
   expect(evidenceCard({ status: "clarification", sources: [source] }, { buses: [{ _id: "one" }] })).toBeNull();
   expect(evidenceCard({ status: "answered", sources: [source] }, { buses: [{ _id: "other" }] })).toBeNull();
   expect(evidenceCard({ status: "answered", sources: [source] }, { buses: [{ _id: "one" }] }).item._id).toBe("one");
+});
+
+test("a follow-up carries the last matching record and keeps the user's question visible", async () => {
+  const source = { id: "PointOfInterest:one", recordId: "one", type: "PointOfInterest", label: "Synthetic Library", path: "/map" };
+  api.sendChatMessage.mockResolvedValueOnce({ answer: "North block", status: "answered", providerStatus: "used", sources: [source] });
+  api.sendChatMessage.mockResolvedValueOnce({ answer: "Recorded hours", status: "answered", sources: [source] });
+  mount();
+  submit();
+  await screen.findByText("North block");
+  expect(screen.getByText("AI-assisted campus answer")).toBeTruthy();
+  fireEvent.change(screen.getByRole("textbox", { name: "Ask AIKYA AI" }), { target: { value: "What are the timings?" } });
+  fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+  await screen.findByText("Recorded hours");
+  expect(screen.getByText("What are the timings?")).toBeTruthy();
+  expect(api.sendChatMessage.mock.calls[1][0]).toContain("Synthetic Library");
+  expect(api.sendChatMessage.mock.calls[1][1]).toBe(true);
+});
+
+test("starting a new chat cancels an in-progress request and clears stale follow-up context", async () => {
+  let finish;
+  api.sendChatMessage.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  api.sendChatMessage.mockResolvedValueOnce({ answer: "Fresh answer", status: "answered", sources: [] });
+  mount();
+  submit();
+  const signal = api.sendChatMessage.mock.calls[0][2];
+  fireEvent.click(screen.getByRole("button", { name: "New chat" }));
+  expect(signal.aborted).toBe(true);
+  submit();
+  await screen.findByText("Fresh answer");
+  finish({ answer: "Stale answer", status: "answered", sources: [] });
+  await waitFor(() => expect(screen.queryByText("Stale answer")).toBeNull());
 });

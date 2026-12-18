@@ -32,7 +32,7 @@ export function evidenceCard(message, data = {}) {
 }
 export function ExternalAIConsent({ checked, onChange, disabled }) {
   return (
-    <label className="chat-consent">
+    <label className={`chat-consent ${checked ? "is-checked" : ""}`}>
       <input
         type="checkbox"
         checked={checked}
@@ -52,30 +52,45 @@ export default function ChatEvidence({ message, onRetry, onClarify, loading }) {
       source.path || "",
     ),
   );
+  const hasContent =
+    message.providerStatus === "used" ||
+    message.status === "unavailable" ||
+    (message.notices && message.notices.length > 0) ||
+    safeSources.length > 0 ||
+    message.retryable ||
+    message.escalated;
+  if (!hasContent) return null;
   return (
     <div className="chat-evidence">
+      {message.providerStatus === "used" && (
+        <p className="chat-evidence-notice">AI-assisted campus answer</p>
+      )}
       {message.status === "unavailable" && (
-        <p role="status">Requested information or service is unavailable.</p>
+        <p className="chat-evidence-status" role="status">
+          Requested information or service is unavailable.
+        </p>
       )}
       {(message.notices || []).map((notice, index) => (
-        <p className="muted" key={index}>
+        <p className="chat-evidence-notice" key={index}>
           {notice}
         </p>
       ))}
       {!!safeSources.length && (
-        <div aria-label="Campus answer sources">
-          <strong>
+        <div className="chat-sources" aria-label="Campus answer sources">
+          <strong className="chat-sources-title">
             {message.status === "clarification"
               ? "Choose a matching record"
               : "Campus record sources"}
           </strong>
-          <ul>
+          <ul className="chat-source-list">
             {safeSources.map((source) => (
-              <li key={source.id}>
-                <Link to={source.path}>{source.label}</Link>
+              <li key={source.id} className="chat-source-item">
+                <Link className="chat-source-chip" to={source.path}>
+                  {source.label}
+                </Link>
                 {message.status === "clarification" && (
                   <button
-                    className="btn btn-soft"
+                    className="btn btn-soft chat-clarify-btn"
                     disabled={loading}
                     onClick={() => onClarify(`Tell me about ${source.label}`)}
                   >
@@ -89,7 +104,7 @@ export default function ChatEvidence({ message, onRetry, onClarify, loading }) {
       )}
       {message.retryable && (
         <button
-          className="btn btn-soft"
+          className="btn btn-soft chat-retry-btn"
           onClick={() => onRetry(message.question)}
           disabled={loading}
         >
@@ -97,7 +112,7 @@ export default function ChatEvidence({ message, onRetry, onClarify, loading }) {
         </button>
       )}
       {message.escalated && (
-        <p className="muted">
+        <p className="chat-evidence-notice">
           No automatic referral was sent. Check the relevant campus directory
           for confirmed contact information.
         </p>

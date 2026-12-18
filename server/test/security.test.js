@@ -188,7 +188,7 @@ test("pagination preserves array responses and bounded literal search", async ()
   assert.notEqual((await next.json())[0]._id, first[0]._id);
 });
 test("chat logs stay admin-only and logging failure preserves a successful answer", async () => {
-  const response = await request("/api/chat", { method: "POST", body: { message: "Synthetic query" } });
+  const response = await request("/api/chat", { method: "POST", body: { message: "Synthetic query", allowExternalAI: false } });
   const result = await response.json(); assert.equal(result.answer, "Synthetic: Synthetic answer"); assert.equal(result.escalated, false); assert.equal(result.providerStatus, "local");
   const analytics = await request("/api/chat/analytics", { token: adminToken });
   assert.equal(analytics.status, 200);
@@ -196,7 +196,7 @@ test("chat logs stay admin-only and logging failure preserves a successful answe
   const original = models.QueryLog.create;
   models.QueryLog.create = async () => { throw new Error("Synthetic persistence error"); };
   try {
-    const retry = await request("/api/chat", { method: "POST", body: { message: "Synthetic query" } });
+    const retry = await request("/api/chat", { method: "POST", body: { message: "Synthetic query", allowExternalAI: false } });
     assert.equal((await retry.json()).answer, "Synthetic: Synthetic answer");
   } finally { models.QueryLog.create = original; }
 });

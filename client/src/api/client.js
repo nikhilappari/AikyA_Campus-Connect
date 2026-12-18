@@ -89,7 +89,7 @@ export const api = {
   getBuses: (privateView = false) => collection("/buses", privateView),
   getEvents: (privateView = false) => collection("/events", privateView),
   getFacultyProfile: (id) => request(`/faculty/${id}?view=private`),
-  sendChatMessage: (message, allowExternalAI = false, signal) =>
+  sendChatMessage: (message, allowExternalAI = true, signal) =>
     request("/chat", { method: "POST", signal, body: JSON.stringify({ message, allowExternalAI }) }),
   getAnalytics: () => request("/chat/analytics"),
 

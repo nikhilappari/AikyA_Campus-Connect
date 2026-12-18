@@ -12,7 +12,8 @@ import { useTheme } from "../../app/providers/ThemeContext.jsx";
 import { useFavorites } from "../../lib/useFavorites.js";
 import { StatusBadge, formatPrice } from "../common/ui.jsx";
 import DirectionsPanel from "./DirectionsPanel.jsx";
-import { useSearchParams } from "react-router-dom";
+import { indoorMapPath } from "../../data/indoorBuildings.js";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { findBuilding, floorKey, roomGroups, hasCoordinates, isVerified } from "../../lib/campusInfo.js";
 import { useLiveGeolocation } from "../../lib/useLiveGeolocation.js";
 import DataStatus from "../data/DataStatus.jsx";
@@ -283,6 +284,7 @@ export default function CampusMap({ mode = "page", onNavigate, height }) {
   const [mapError, setMapError] = useState(null);
   const [basemap, setBasemap] = useState("streets");
   const [tileError, setTileError] = useState(false);
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const requestedPoi = searchParams.get("poi");
   const [indoor, setIndoor] = useState(false);
@@ -398,12 +400,15 @@ export default function CampusMap({ mode = "page", onNavigate, height }) {
   }, [basemap]);
 
   const selectMappedPlace = useCallback((place) => {
-    setSelected((place.osmId && places.find(candidate => candidate.mappedOsmId === place.osmId)) || place);
+    const resolved = (place.osmId && places.find(candidate => candidate.mappedOsmId === place.osmId)) || place;
+    const path = indoorMapPath(resolved) || indoorMapPath(place);
+    if (path) return navigate(path);
+    setSelected(resolved);
     setRouteTarget(null);
     setBrowsePlaces(false);
     setQ("");
     setMapError(null);
-  }, [setSelected, places]);
+  }, [setSelected, places, navigate]);
   useCampusLayout(mapRef, { layout: liveMap.layout, visible: showLayout, labels: showLabels, filter, selectedId: selected?.mappedOsmId ? `osm:${selected.mappedOsmId}` : selectedId, onSelect: selectMappedPlace });
 
   useEffect(() => {
@@ -560,6 +565,8 @@ export default function CampusMap({ mode = "page", onNavigate, height }) {
   }, [q, places, relatedText, filter, browsePlaces]);
 
   const pickSearch = (poi) => {
+    const path = indoorMapPath(poi);
+    if (path) return navigate(path);
     setBrowsePlaces(false);
     setMapError(null);
     if (poi.osmId || poi.mappedOsmId) setShowLayout(true);

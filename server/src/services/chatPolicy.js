@@ -17,7 +17,7 @@ function safeText(value, max = 240) {
   return value.trim();
 }
 function sensitiveQuestion(value) {
-  return /\b(?:password|secret|token|credential|api.?key|private|personal|phone|email|medical|health|salary|student.?id|roll.?no|warden|faculty|professor|teacher|lecturer|hostel|cabin|gps|latitude|longitude)\b|\bmy\s+(?:name|address|room|location|number|family|id)\b|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\s()-]*){9,}/i.test(
+  return /\b(?:password|secret|token|credential|api.?key|private|personal|phone|email|medical|health|salary|student.?id|roll.?no|warden|faculty|faculties|professor|professors|teacher|teachers|lecturer|lecturers|hod|head of (?:the )?department|hostel|cabin|gps|latitude|longitude)\b|\bmy\s+(?:name|address|room|location|number|family|id)\b|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\s()-]*){9,}/i.test(
     value,
   );
 }
