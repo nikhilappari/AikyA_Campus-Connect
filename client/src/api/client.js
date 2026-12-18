@@ -55,6 +55,53 @@ async function paged(path, signal) {
   return { data, hasMore: headers.get("X-Has-More") === "true" };
 }
 
+async function uploadMultipart(path, formData) {
+  const headers = {};
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let res;
+  try {
+    res = await fetch(`${BASE_URL}${path}`, { method: "POST", headers, body: formData });
+  } catch {
+    throw new Error("Cannot reach the campus API. Check that the backend is running.");
+  }
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    const err = new Error(typeof body?.error === "string" ? body.error : `Upload failed (${res.status})`);
+    err.status = res.status;
+    throw err;
+  }
+  return res.json();
+}
+
+async function downloadFile(path, fallbackFilename) {
+  const headers = {};
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let res;
+  try {
+    res = await fetch(`${BASE_URL}${path}`, { headers });
+  } catch {
+    throw new Error("Cannot reach the campus API to download file.");
+  }
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new Error(typeof body?.error === "string" ? body.error : `Download failed (${res.status})`);
+  }
+  const blob = await res.blob();
+  const disposition = res.headers.get("Content-Disposition") || "";
+  const match = disposition.match(/filename="([^"]+)"/);
+  const filename = match?.[1] || fallbackFilename || "download";
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export const api = {
   campusMap: signal => request("/map/layout", { signal }),
   notifications: (page = 1, signal) => request(`/notifications?page=${page}&limit=20`, { signal }),
@@ -95,13 +142,141 @@ export const api = {
 
   // Auth
   login: (username, password, accountType) =>
-    request(accountType === "shop_owner" ? "/auth/shop-owner/login" : "/auth/login", { method: "POST", body: JSON.stringify({ username, password }) }),
+    request(accountType === "shop_owner" ? "/auth/shop-owner/login" : "/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ username, password, ...(accountType && accountType !== "shop_owner" ? { accountType } : {}) }),
+    }),
   me: () => request("/auth/me"),
+
+  // Project Management System
+  projectAdminCatalog: () => request("/projects/admin/catalog"),
+  projectAdminOverview: (params = {}) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v));
+    return request(`/projects/admin/overview${qs.toString() ? `?${qs}` : ""}`);
+  },
+  exportProjectOverview: (params = {}) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v));
+    return downloadFile(`/projects/admin/export${qs.toString() ? `?${qs}` : ""}`, "AIKYA_Academic_Projects_Report.xlsx");
+  },
+  createAcademicYear: (body) => request("/projects/admin/academic-years", { method: "POST", body: JSON.stringify(body) }),
+  createSemester: (body) => request("/projects/admin/semesters", { method: "POST", body: JSON.stringify(body) }),
+  createClassSection: (body) => request("/projects/admin/class-sections", { method: "POST", body: JSON.stringify(body) }),
+  createSubject: (body) => request("/projects/admin/subjects", { method: "POST", body: JSON.stringify(body) }),
+  createStudent: (body) => request("/projects/admin/students", { method: "POST", body: JSON.stringify(body) }),
+  bulkCreateStudents: (body) => request("/projects/admin/students/bulk", { method: "POST", body: JSON.stringify(body) }),
+  updateStudent: (id, body) => request(`/projects/admin/students/${id}`, { method: "PUT", body: JSON.stringify(body) }),
+  createSubjectAssignment: (body) => request("/projects/admin/assignments", { method: "POST", body: JSON.stringify(body) }),
+  setCoordinatorScope: (facultyId, body) => request(`/projects/admin/faculty/${facultyId}/coordinator`, { method: "PUT", body: JSON.stringify(body) }),
+
+  projectFacultyDashboard: () => request("/projects/faculty/dashboard"),
+  projectStudentDashboard: () => request("/projects/student/dashboard"),
+  projectWorkspace: (assignmentId) => request(`/projects/assignments/${assignmentId}/workspace`),
+
+  createProblemStatement: (body) => request("/projects/problem-statements", { method: "POST", body: JSON.stringify(body) }),
+  updateProblemStatement: (id, body) => request(`/projects/problem-statements/${id}`, { method: "PUT", body: JSON.stringify(body) }),
+  deleteProblemStatement: (id) => request(`/projects/problem-statements/${id}`, { method: "DELETE" }),
+
+  createProjectTeam: (body) => request("/projects/teams", { method: "POST", body: JSON.stringify(body) }),
+  getProjectTeam: (id) => request(`/projects/teams/${id}`),
+  inviteToTeam: (teamId, body) => request(`/projects/teams/${teamId}/invite`, { method: "POST", body: JSON.stringify(body) }),
+  respondTeamInvitation: (invId, action) => request(`/projects/invitations/${invId}/respond`, { method: "POST", body: JSON.stringify({ action }) }),
+  selectTeamProblem: (teamId, body) => request(`/projects/teams/${teamId}/select-problem`, { method: "POST", body: JSON.stringify(body) }),
+  reviewTeamProblem: (teamId, body) => request(`/projects/teams/${teamId}/problem-review`, { method: "POST", body: JSON.stringify(body) }),
+  facultyUpdateTeam: (teamId, body) => request(`/projects/teams/${teamId}/faculty`, { method: "PUT", body: JSON.stringify(body) }),
+
+  submitProjectLinks: (teamId, body) => request(`/projects/teams/${teamId}/submissions`, { method: "POST", body: JSON.stringify(body) }),
+  uploadProjectSubmission: (teamId, formData) => uploadMultipart(`/projects/teams/${teamId}/submissions/upload`, formData),
+  updateSubmissionStatus: (subId, body) => request(`/projects/submissions/${subId}/status`, { method: "PUT", body: JSON.stringify(body) }),
+  downloadSubmissionFile: (subId, fileId, filename) => downloadFile(`/projects/submissions/${subId}/files/${fileId}`, filename),
+
+  getReviewConfigs: (assignmentId) => request(`/projects/assignments/${assignmentId}/reviews/config`),
+  updateReviewConfig: (assignmentId, stage, body) => request(`/projects/assignments/${assignmentId}/reviews/config/${stage}`, { method: "PUT", body: JSON.stringify(body) }),
+  getReviewMatrix: (assignmentId) => request(`/projects/assignments/${assignmentId}/reviews/matrix`),
+  createScheduleSlots: (body) => request("/projects/schedules", { method: "POST", body: JSON.stringify(body) }),
+  updateScheduleSlot: (id, body) => request(`/projects/schedules/${id}`, { method: "PUT", body: JSON.stringify(body) }),
+  getTeamReviewDetail: (teamId, stage) => request(`/projects/teams/${teamId}/reviews/${stage}`),
+  saveReviewEvaluation: (teamId, stage, body) => request(`/projects/teams/${teamId}/reviews/${stage}/evaluate`, { method: "PUT", body: JSON.stringify(body) }),
+  saveStudentMarks: (teamId, body) => request(`/projects/teams/${teamId}/marks`, { method: "PUT", body: JSON.stringify(body) }),
+  publishStudentMarks: (teamId, body) => request(`/projects/teams/${teamId}/marks/publish`, { method: "POST", body: JSON.stringify(body) }),
+  exportSubjectMarksheet: (assignmentId, filename) => downloadFile(`/projects/assignments/${assignmentId}/export`, filename || "AIKYA_Marksheet.xlsx"),
+
+  addProjectFeedback: (body) => request("/projects/feedback", { method: "POST", body: JSON.stringify(body) }),
+  createConsultation: (body) => request("/projects/consultations", { method: "POST", body: JSON.stringify(body) }),
+  replyConsultation: (id, body) => request(`/projects/consultations/${id}/reply`, { method: "PUT", body: JSON.stringify(body) }),
+
+  // Hostels (fees, rules, food timings/menu, parent/visitor accommodation bookings)
+  getHostelOverview: () => request("/hostels/overview"),
+  updateHostelProfile: (body) => request("/hostels/profile", { method: "PUT", body: JSON.stringify(body) }),
+  createHostelBooking: (body) => request("/hostels/bookings", { method: "POST", body: JSON.stringify(body) }),
+  lookupHostelBooking: (referenceCode, phone) =>
+    request(`/hostels/bookings/lookup?referenceCode=${encodeURIComponent(referenceCode)}&phone=${encodeURIComponent(phone)}`),
+  getHostelBookings: (status) =>
+    request(`/hostels/bookings${status ? `?status=${encodeURIComponent(status)}` : ""}`),
+  updateHostelBookingStatus: (id, body) =>
+    request(`/hostels/bookings/${id}`, { method: "PUT", body: JSON.stringify(body) }),
 
   // Faculty self-service (timetable + free time)
   getFacultyTimetable: (id) => request(`/faculty/${id}/timetable`),
   updateFacultyTimetable: (id, timetable, onLeave) =>
     request(`/faculty/${id}/timetable`, { method: "PUT", body: JSON.stringify({ timetable, onLeave }) }),
+
+  // Smart Attendance Permission & Automated Attendance System
+  getAttendanceStudentProfile: () => request("/attendance-permissions/me"),
+  uploadAttendanceProof: (file) => {
+    const fd = new FormData();
+    fd.append("proof", file);
+    return uploadMultipart("/attendance-permissions/upload-proof", fd);
+  },
+  downloadAttendanceProof: (id, filename) => downloadFile(`/attendance-permissions/${id}/proof`, filename || "permission-proof"),
+  createAttendancePermission: (body) => request("/attendance-permissions", { method: "POST", body: JSON.stringify(body) }),
+  getMyAttendancePermissions: () => request("/attendance-permissions/my-requests"),
+  getAttendancePermissionHistory: () => request("/attendance-permissions/history"),
+  getAttendancePermissionDetail: (id) => request(`/attendance-permissions/${id}`),
+  respondPermissionClarification: (id, clarificationResponse) =>
+    request(`/attendance-permissions/${id}/clarification-response`, { method: "PATCH", body: JSON.stringify({ clarificationResponse }) }),
+  cancelAttendancePermission: (id) =>
+    request(`/attendance-permissions/${id}/cancel`, { method: "PATCH", body: JSON.stringify({}) }),
+
+  getHodPendingPermissions: () => request("/attendance-permissions/hod/pending"),
+  getHodAllPermissions: (params = {}) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v && v !== "all")).toString();
+    return request(`/attendance-permissions/hod/all${qs ? `?${qs}` : ""}`);
+  },
+  approveAttendancePermission: (id) =>
+    request(`/attendance-permissions/${id}/approve`, { method: "PATCH", body: JSON.stringify({}) }),
+  rejectAttendancePermission: (id, rejectionReason) =>
+    request(`/attendance-permissions/${id}/reject`, { method: "PATCH", body: JSON.stringify({ rejectionReason }) }),
+  requestPermissionClarification: (id, clarificationNote) =>
+    request(`/attendance-permissions/${id}/clarification`, { method: "PATCH", body: JSON.stringify({ clarificationNote }) }),
+
+  getFacultyAttendanceTimetable: () => request("/attendance-permissions/faculty/timetable"),
+  getFacultyTodayPermissions: () => request("/attendance-permissions/faculty/today"),
+  getFacultyUpcomingPermissions: () => request("/attendance-permissions/faculty/upcoming"),
+  getFacultyHistoryPermissions: () => request("/attendance-permissions/faculty/history"),
+
+  getAttendanceSessions: (date) => request(`/attendance/sessions${date ? `?date=${encodeURIComponent(date)}` : ""}`),
+  openAttendanceSession: (timetableSlotId, sessionDate) =>
+    request("/attendance/sessions/open", { method: "POST", body: JSON.stringify({ timetableSlotId, sessionDate }) }),
+  getAttendanceSession: (sessionId) => request(`/attendance/sessions/${sessionId}`),
+  saveAttendanceRecords: (sessionId, records) =>
+    request(`/attendance/sessions/${sessionId}/records`, { method: "POST", body: JSON.stringify({ records }) }),
+  finalizeAttendanceSession: (sessionId) =>
+    request(`/attendance/sessions/${sessionId}/finalize`, { method: "POST", body: JSON.stringify({}) }),
+  verifyRetrospectiveAttendance: (sessionId, body) =>
+    request(`/attendance/sessions/${sessionId}/retrospective-verify`, { method: "POST", body: JSON.stringify(body) }),
+
+  getAdminPermissionAnalytics: () => request("/attendance-permissions/admin/analytics"),
+  getAdminAllPermissions: (params = {}) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v && v !== "all")).toString();
+    return request(`/attendance-permissions/admin/all${qs ? `?${qs}` : ""}`);
+  },
+  getAdminAttendanceConfig: () => request("/attendance-permissions/admin/config"),
+  saveDepartmentRollConfig: (body) =>
+    request("/attendance-permissions/admin/roll-configs", { method: "POST", body: JSON.stringify(body) }),
+  saveDepartmentHod: (body) =>
+    request("/attendance-permissions/admin/hods", { method: "POST", body: JSON.stringify(body) }),
+  saveTimetableSlot: (body) =>
+    request("/attendance-permissions/admin/timetable-slots", { method: "POST", body: JSON.stringify(body) }),
 
   // Admin mutations (writes require admin token)
   create: (resource, data) =>

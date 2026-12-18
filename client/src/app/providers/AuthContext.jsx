@@ -3,6 +3,35 @@ import { api, setToken, getToken } from "../../api/client.js";
 
 const AuthContext = createContext(null);
 
+function normalizeUser(data) {
+  const id = data.role === "faculty" || data.role === "coordinator"
+    ? data.facultyId || data.sub
+    : data.role === "hod"
+      ? data.hodId || data.sub
+      : data.role === "student"
+        ? data.studentId || data.sub
+        : data.sub;
+  return {
+    username: data.username,
+    role: data.role,
+    id,
+    name: data.name,
+    rollNumber: data.rollNumber,
+    facultyId: data.facultyId,
+    hodId: data.hodId,
+    hodCode: data.hodCode,
+    designation: data.designation,
+    studentId: data.studentId,
+    departmentId: data.departmentId,
+    departmentName: data.departmentName,
+    classSectionId: data.classSectionId,
+    academicYearId: data.academicYearId,
+    semesterId: data.semesterId,
+    isCoordinator: !!data.isCoordinator,
+    coordinatorDepartmentIds: data.coordinatorDepartmentIds || [],
+  };
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -14,7 +43,7 @@ export function AuthProvider({ children }) {
     }
     api
       .me()
-      .then((data) => setUser({ username: data.username, role: data.role, id: data.sub }))
+      .then((data) => setUser(normalizeUser(data)))
       .catch(() => setToken(null))
       .finally(() => setLoading(false));
   }, []);
@@ -22,13 +51,7 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (username, password, accountType) => {
     const data = await api.login(username, password, accountType);
     setToken(data.token);
-    setUser({
-      username: data.username,
-      role: data.role,
-      id: data.role === "faculty" ? data.facultyId || data.sub : data.sub,
-      name: data.name,
-      departmentName: data.departmentName,
-    });
+    setUser(normalizeUser(data));
     return data;
   }, []);
 

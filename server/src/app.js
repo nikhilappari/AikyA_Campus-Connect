@@ -15,6 +15,10 @@ const { createShopRouters } = require("./routes/shops");
 const createTrackingRouter = require("./routes/busTracking");
 const { createTrackingService } = require("./services/busTracking");
 const { createNotificationService } = require("./services/notifications");
+const createProjectRouter = require("./routes/projects");
+const createHostelRouter = require("./routes/hostels");
+const createAttendancePermissionRouter = require("./routes/attendancePermissions");
+const createAttendanceRouter = require("./routes/attendance");
 const defaultModels = {
   Department: require("./models/Department"), Faculty: require("./models/Faculty"),
   PointOfInterest: require("./models/PointOfInterest"), BusRoute: require("./models/BusRoute"),
@@ -23,6 +27,20 @@ const defaultModels = {
   BusDevice: require("./models/BusDevice"), BusTrip: require("./models/BusTrip"), BusLocation: require("./models/BusLocation"),
   Notification: require("./models/Notification"), NotificationReceipt: require("./models/NotificationReceipt"),
   PushSubscription: require("./models/PushSubscription"), NotificationDelivery: require("./models/NotificationDelivery"),
+  AcademicYear: require("./models/AcademicYear"), Semester: require("./models/Semester"),
+  ClassSection: require("./models/ClassSection"), Student: require("./models/Student"),
+  Subject: require("./models/Subject"), SubjectAssignment: require("./models/SubjectAssignment"),
+  ProblemStatement: require("./models/ProblemStatement"), ProjectTeam: require("./models/ProjectTeam"),
+  TeamMember: require("./models/TeamMember"), TeamInvitation: require("./models/TeamInvitation"),
+  TeamProblemSelection: require("./models/TeamProblemSelection"), ProjectSubmission: require("./models/ProjectSubmission"),
+  ReviewConfig: require("./models/ReviewConfig"), ReviewSchedule: require("./models/ReviewSchedule"),
+  ReviewEvaluation: require("./models/ReviewEvaluation"), StudentMark: require("./models/StudentMark"),
+  MarksAuditHistory: require("./models/MarksAuditHistory"), FacultyFeedback: require("./models/FacultyFeedback"),
+  ConsultationRequest: require("./models/ConsultationRequest"),
+  HostelProfile: require("./models/HostelProfile"), HostelBooking: require("./models/HostelBooking"),
+  DepartmentRollConfig: require("./models/DepartmentRollConfig"), Hod: require("./models/Hod"),
+  ClassTimetableSlot: require("./models/ClassTimetableSlot"), AttendancePermission: require("./models/AttendancePermission"),
+  AttendanceSession: require("./models/AttendanceSession"), AttendanceRecord: require("./models/AttendanceRecord"),
 };
 
 function createApp({ models = {}, audit, services = {}, limits = {} } = {}) {
@@ -41,7 +59,7 @@ function createApp({ models = {}, audit, services = {}, limits = {} } = {}) {
       callback(new HttpError(403, "Origin is not permitted"));
     },
     exposedHeaders: ["X-Has-More", "X-Next-Page", "X-Page", "X-Request-Id", "RateLimit", "Retry-After"],
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
   }));
   const limiter = (limit) => rateLimit({ windowMs: 15 * 60 * 1000, limit, standardHeaders: "draft-8", legacyHeaders: false,
@@ -59,7 +77,9 @@ function createApp({ models = {}, audit, services = {}, limits = {} } = {}) {
   app.use("/api/chat", (req, res, next) => req.method === "POST" && (req.path === "/" || req.path === "") ? chatLimiter(req, res, next) : next());
   app.use(express.json({ limit: "64kb", strict: true }));
   app.use((req, res, next) => {
-    if (["POST", "PUT"].includes(req.method) && !req.is("application/json")) return next(new HttpError(415, "Content-Type must be application/json"));
+    const isProjectUpload = req.method === "POST" && /^\/api\/projects\/teams\/[a-fA-F0-9]{24}\/submissions\/upload$/.test(req.path) && req.is("multipart/form-data");
+    const isAttendanceProofUpload = req.method === "POST" && req.path === "/api/attendance-permissions/upload-proof" && req.is("multipart/form-data");
+    if (["POST", "PUT", "PATCH"].includes(req.method) && !isProjectUpload && !isAttendanceProofUpload && !req.is("application/json")) return next(new HttpError(415, "Content-Type must be application/json"));
     res.set("Cache-Control", "no-store");
     next();
   });
@@ -80,13 +100,17 @@ function createApp({ models = {}, audit, services = {}, limits = {} } = {}) {
   app.use("/api/shop-feedback", shopRoutes.feedback);
   app.use("/api/auth", shopRoutes.auth);
   const tracking = createTrackingService({ models: database, transaction: work => mongoose.connection.transaction(work), ...services.tracking });
-  app.use("/api/auth", createAuthRouter(database.Faculty, pass, database.ShopOwner, principal => { tracking.requireEnabled(); return tracking.activeDevice(principal); }));
+  app.use("/api/auth", createAuthRouter(database.Faculty, pass, database.ShopOwner, principal => { tracking.requireEnabled(); return tracking.activeDevice(principal); }, database.Student, database.Hod));
   app.locals.busTracking = tracking;
   app.use("/api/bus-tracking", createTrackingRouter({ service: tracking, models: database, audit: auditor,
     loginLimiter: pass, updateLimiter: pass }));
   const notifications = createNotificationService({ models: database, ...services.notifications });
   app.locals.notifications = notifications;
   app.use("/api/notifications", require("./routes/notifications")({ service: notifications, models: database, audit: auditor, limiter: limiter(limits.push || 20) }));
+  app.use("/api/projects", createProjectRouter({ models: database, audit: auditor }));
+  app.use("/api/hostels", createHostelRouter({ models: database, audit: auditor, limiter: limiter(limits.hostel || 25) }));
+  app.use("/api/attendance-permissions", createAttendancePermissionRouter({ models: database, audit: auditor }));
+  app.use("/api/attendance", createAttendanceRouter({ models: database, audit: auditor }));
   app.use((req, res, next) => next(new HttpError(404, "Route not found")));
   app.use(errorHandler);
   return app;

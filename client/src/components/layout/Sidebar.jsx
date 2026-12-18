@@ -1,8 +1,9 @@
 import { NavLink, Link } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import {
-  Home, Map, Users, Building2, UtensilsCrossed, Bus, Hotel, CalendarDays, ShieldCheck, PanelsLeftBottom, Sparkles, Bell,
+  Home, Map, Users, Building2, FolderKanban, ClipboardCheck, UtensilsCrossed, Bus, Hotel, CalendarDays, ShieldCheck, PanelsLeftBottom, Sparkles, Bell,
 } from "lucide-react";
+import { useAuth } from "../../app/providers/AuthContext.jsx";
 
 export const NAV_SECTIONS = [
   {
@@ -12,6 +13,8 @@ export const NAV_SECTIONS = [
       { to: "/map", label: "Explore", icon: Map },
       { to: "/faculty", label: "People", icon: Users },
       { to: "/departments", label: "Departments", icon: Building2 },
+      { to: "/projects", label: "Projects", icon: FolderKanban },
+      { to: "/attendance-permission", label: "Attendance Permission", icon: ClipboardCheck },
     ],
   },
   {
@@ -40,21 +43,32 @@ export const MOBILE_NAV = [
   { to: "/admin", label: "Admin", icon: ShieldCheck },
 ];
 
+function attendanceNavLabel(role) {
+  if (role === "student") return "Student Permission";
+  if (role === "hod") return "HOD Approvals";
+  if (role === "admin") return "Permission Management";
+  return "Attendance Permission";
+}
+
 export function SidebarLinks() {
+  const { user } = useAuth();
   return NAV_SECTIONS.flatMap((s, si) => [
     <div key={`label-${si}`} className="sidebar-section-label">{s.label}</div>,
-    ...s.items.map((item) => (
-      <NavLink
-        key={item.to}
-        to={item.to}
-        end={item.end}
-        data-tip={item.label}
-        className={({ isActive }) => "sidebar-link" + (isActive ? " active" : "")}
-      >
-        <span className="sl-icon"><item.icon size={19} strokeWidth={2.1} /></span>
-        <span className="sl-label">{item.label}</span>
-      </NavLink>
-    )),
+    ...s.items.map((item) => {
+      const label = item.to === "/attendance-permission" ? attendanceNavLabel(user?.role) : item.label;
+      return (
+        <NavLink
+          key={item.to}
+          to={item.to}
+          end={item.end}
+          data-tip={label}
+          className={({ isActive }) => "sidebar-link" + (isActive ? " active" : "")}
+        >
+          <span className="sl-icon"><item.icon size={19} strokeWidth={2.1} /></span>
+          <span className="sl-label">{label}</span>
+        </NavLink>
+      );
+    }),
   ]);
 }
 
