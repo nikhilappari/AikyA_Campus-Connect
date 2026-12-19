@@ -1,19 +1,18 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Navigation, Users, UtensilsCrossed, BookOpen, Bus, CalendarDays, Star, Clock, Sparkles } from "lucide-react";
+import { Navigation, ClipboardCheck, BookOpen, Bus, CalendarDays, Star, Clock, Sparkles } from "lucide-react";
 import { useUniverse } from "../lib/useUniverse.js";
 import { useFavorites } from "../lib/useFavorites.js";
 import AIConsole from "../components/chat/AIConsole.jsx";
 import { Counter, EmptyState } from "../components/common/ui.jsx";
 import { motion } from "framer-motion";
 import DataStatus from "../components/data/DataStatus.jsx";
-import { campusDate, isFreshAvailability, mapLink } from "../lib/campusInfo.js";
+import { campusDate, mapLink } from "../lib/campusInfo.js";
 import { upcomingEvents, verifiedEvent, campusTimestamp } from "../lib/notificationTime.js";
 
 const QUICK_ACTIONS = [
   { label: "Navigate", sub: "Live maps & routes", icon: Navigation, to: "/map", iconBg: null },
-  { label: "Find Faculty", sub: "Day-specific timetable gaps", icon: Users, to: "/faculty", iconBg: "#34C48C" },
-  { label: "Find Food", sub: "Outlets & menus", icon: UtensilsCrossed, to: "/canteen", iconBg: "#F27BB8" },
+  { label: "Attendance Permission", sub: "Apply & track HOD approvals", icon: ClipboardCheck, to: "/attendance-permission", iconBg: "#38bdf8" },
   { label: "Study Spaces", sub: "Library & blocks", icon: BookOpen, to: "/map", iconBg: "#16A8E8" },
   { label: "Buses", sub: "Routes & stops", icon: Bus, to: "/buses", iconBg: "#E5A00D" },
   { label: "Events", sub: "Today & upcoming", icon: CalendarDays, to: "/events", iconBg: "#07579C" },
@@ -28,7 +27,6 @@ export default function Dashboard() {
   const { favorites, recents } = useFavorites();
   const pois = data.pois || [];
   const buses = data.buses || [];
-  const faculty = data.faculty || [];
   const events = data.events || [];
 
   const today = campusDate();
@@ -39,21 +37,15 @@ export default function Dashboard() {
     return [
       { key: "buses", icon: "🚌", num: buses.filter((b) => (b.status || "").toLowerCase().includes("route")).length, label: "Buses on route", sub: "Stored transport status", tint: "#E5A00D" },
       { key: "events", icon: "📅", num: todaysEvents, label: "Verified events today", sub: `${upcoming.length} verified upcoming`, tint: "#07579C" },
-      { key: "pois", icon: "🍔", num: `${pois.filter((p) => p.type === "shop" && p.isOpenNow).length}/${pois.filter((p) => p.type === "shop").length}`, label: "Food outlets marked open", sub: "Stored outlet status", tint: "#F27BB8" },
-      { key: "faculty", icon: "👨‍🏫", num: faculty.filter((person) => !person.onLeave && isFreshAvailability(person) && person.availability?.currentStatus === "free_in_timetable").length, label: "Free in timetable", sub: "Physical presence is not tracked", tint: "#34C48C" },
     ];
-  }, [buses, events, pois, faculty, today]);
+  }, [buses, events, today]);
 
   const favList = favorites.length > 0 ? favorites : recents;
-
-  const openShops = pois.filter((p) => p.type === "shop" && p.isOpenNow).length;
-  const shops = pois.filter((p) => p.type === "shop").length;
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
       <DataStatus loading={loading} error={error} retry={refresh} />
-      <div className="notification-dashboard-link"><Link to="/notifications">Campus announcements & deadlines</Link><span className="muted">Verified updates and your unread messages</span></div>
-      {!loading && !error && ![pois, buses, faculty, events, data.departments || []].some((items) => items.length) && <EmptyState title="No campus information yet" subtitle="Information will appear here after an administrator adds it." />}
+      {!loading && !error && ![pois, buses, events, data.departments || []].some((items) => items.length) && <EmptyState title="No campus information yet" subtitle="Information will appear here after an administrator adds it." />}
       <div className="dash-welcome">
         <div style={{ minWidth: 0 }}>
           <div className="dash-welcome-kicker">AIKYA Command Center</div>
@@ -65,7 +57,6 @@ export default function Dashboard() {
             {todaysEvents > 0 && (
               <span className="badge badge-accent">{todaysEvents} event{todaysEvents > 1 ? "s" : ""} today</span>
             )}
-            {data.pois && <span className="badge badge-open">{openShops}/{shops} food outlets marked open</span>}
           </span>
         </div>
       </div>

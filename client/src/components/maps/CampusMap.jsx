@@ -17,7 +17,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { findBuilding, floorKey, roomGroups, hasCoordinates, isVerified } from "../../lib/campusInfo.js";
 import { useLiveGeolocation } from "../../lib/useLiveGeolocation.js";
 import DataStatus from "../data/DataStatus.jsx";
-import { stockLabel, ShopSchedule, updatedLabel } from "../shops/ShopDetails.jsx";
 
 import { resolveMapPlaces, rankMapMatches, featureToPlace, withCampusCatalog, MAP_COLORS } from "../../lib/campusOsm.js";
 import useLiveCampusMap from "../../lib/useLiveCampusMap.js";
@@ -142,21 +141,6 @@ export function BuildingDetail({
           </div>
         )}
 
-        {poi.type === "shop" && !poi.catalogSource && (
-          <>
-            <h4>Menu</h4>
-            <ShopSchedule shop={poi} />
-            <ul className="menu-list">
-              {(poi.items || []).map((item) => (
-                <li key={item.name}>
-                  <span className="menu-name">{item.name}</span>
-                  <span>{formatPrice(item.price)} · {stockLabel(item)}<small className="muted"> {updatedLabel(item.stock?.lastUpdatedAt, "Stock")}</small></span>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-
         {poi.type === "hostel" && (
           <div className="rc-rows">
             <div className="rc-row">🛏️ {poi.totalRooms == null ? "Occupancy details are private" : `${poi.vacantRooms} vacant of ${poi.totalRooms} rooms`}</div>
@@ -247,7 +231,7 @@ export function BuildingDetail({
    CampusMap
    --------------------------------------------------------------- */
 
-export default function CampusMap({ mode = "page", onNavigate, height }) {
+export default function CampusMap({ mode = "page", onNavigate, height, hideFullscreenBar = false, externalFullscreen }) {
   const { data, loading, error, refresh } = useUniverse(["pois", "faculty", "departments"]);
   const { theme } = useTheme();
   const { isFavorite, toggleFavorite, recordVisit } = useFavorites();
@@ -317,7 +301,8 @@ export default function CampusMap({ mode = "page", onNavigate, height }) {
 
   const shellRef = useRef(null);
   const containerRef = useRef(null);
-  const fullscreen = useMapFullscreen(containerRef);
+  const internalFullscreen = useMapFullscreen(containerRef);
+  const fullscreen = externalFullscreen || internalFullscreen;
   const mapRef = useRef(null);
   const tileLayerRef = useRef(null);
   const routeRef = useRef(null);
@@ -679,13 +664,11 @@ export default function CampusMap({ mode = "page", onNavigate, height }) {
 
   return (
     <div ref={containerRef} className={`map-shell${pageMode ? " map-with-fullscreen campus-explorer" : ""}${fullscreen.expanded ? " map-expanded" : ""}`} role={fullscreen.expanded ? "dialog" : undefined} aria-modal={fullscreen.expanded || undefined} aria-label={fullscreen.expanded ? "Campus map" : undefined} style={mapHeight ? { height: mapHeight } : undefined}>
-      {pageMode && <MapFullscreenBar title={<span className="campus-map-brand"><span className="campus-brand-icon"><Compass size={23} /></span><span>Campus explorer<small>ADITYA UNIVERSITY · SURAMPALEM</small></span></span>} fullscreen={fullscreen} />}
+      {pageMode && !hideFullscreenBar && <MapFullscreenBar title={<span className="campus-map-brand"><span className="campus-brand-icon"><Compass size={23} /></span><span>Campus explorer<small>ADITYA UNIVERSITY · SURAMPALEM</small></span></span>} fullscreen={fullscreen} />}
       <div className={pageMode ? "campus-explorer-body" : "campus-map-preview"}>
         {pageMode && <aside className="campus-map-sidebar" aria-label="Find campus places">
           <div className="campus-map-sidebar-head">
-            <span className="micro">MAKE YOURSELF AT HOME</span>
-            <h2>Where to?</h2>
-            <p>Good places are just a search away.</p>
+            <h2>Explore</h2>
             <div className="map-search-wrap">
               <div className="search-box">
                 <span className="search-icon"><Search size={16} /></span>
@@ -707,7 +690,7 @@ export default function CampusMap({ mode = "page", onNavigate, height }) {
             <button className={`map-filter${browsePlaces ? " active" : ""}`} aria-pressed={browsePlaces} onClick={() => { setBrowsePlaces(v => !v); setQ(""); setFilter("all"); }}><LayoutGrid size={14} />Browse places</button>
             <button className={`map-filter${indoor ? " active" : ""}`} aria-pressed={indoor} onClick={() => { setIndoor(v => !v); setSelected(null); setRouteTarget(null); }}><DoorOpen size={14} />Rooms</button>
           </div>
-          {resultsOpen ? <div className="campus-results-area">
+          {resultsOpen && <div className="campus-results-area">
             <div className="campus-result-count" role="status">{searchMatches.length} {searchMatches.length === 1 ? "result" : "results"}</div>
             <div className="map-search-results" aria-label="Campus search results">
               {searchMatches.map((place, index) => <button key={place._id} className="map-search-result" onClick={() => pickSearch(place)} onKeyDown={e => {
@@ -723,14 +706,6 @@ export default function CampusMap({ mode = "page", onNavigate, height }) {
               </button>)}
               {!searchMatches.length && <p className="campus-search-empty">No places matched your search.</p>}
             </div>
-          </div> : <div className="campus-map-help">
-            <div className="campus-discover-heading"><h3>Start exploring</h3><span>{plottedCount} mapped places & paths</span></div>
-            <div className="campus-quick-links">
-              <button className="campus-quick-link food" onClick={() => { setFilter("shop"); setBrowsePlaces(true); }}><Utensils size={20} /><strong>Find a bite</strong><span>Canteens & campus shops <ArrowRight size={13} /></span></button>
-              <button className="campus-quick-link academic" onClick={() => { setFilter("block"); setBrowsePlaces(true); }}><Building2 size={20} /><strong>Find your block</strong><span>Explore the buildings <ArrowRight size={13} /></span></button>
-            </div>
-            {!!featuredPlaces.length && <div className="campus-featured"><h4>Around campus</h4>{featuredPlaces.map(place => <button key={place._id} aria-label={`Explore ${place.name}`} onClick={() => pickSearch(place)}><span className="campus-featured-icon" style={{ "--place-color": MAP_COLORS[place.type] }}><PlaceIcon type={place.type} size={17} /></span><span><strong>{place.name}</strong><small>{CAT[place.type]?.label}</small></span><ArrowUpRight size={15} /></button>)}</div>}
-            <p className="campus-map-hint"><Compass size={15} /> Pick a building on the map to take a closer look.</p>
           </div>}
           {indoor && <div className="map-floors"><span className="micro">Floor</span>
             <button className={`floor-chip${floor === "all" ? " active" : ""}`} onClick={() => setFloor("all")}>All</button>

@@ -10,12 +10,12 @@ import { useUniverse } from "../lib/useUniverse.js";
 import { useTheme } from "../app/providers/ThemeContext.jsx";
 import { Reveal, Counter, EmptyState } from "../components/common/ui.jsx";
 import { Sun, Moon } from "lucide-react";
+import aikyaLogo from "../assets/aikya-logo.png";
 
 const LOCAL_LINKS = [
   { to: "/", label: "Home" },
   { to: "/map", label: "Explore" },
-  { to: "/faculty", label: "People" },
-  { to: "/canteen", label: "Food" },
+
   { to: "/buses", label: "Transit" },
   { to: "/events", label: "Events" },
 ];
@@ -42,11 +42,6 @@ const FEATURES = [
     text: "Find faculty and day-specific timetable gaps, departments, labs and campus services. Free timetable periods do not confirm physical presence.",
   },
   {
-    icon: <BellRing size={24} />,
-    title: "Updates",
-    text: "Read verified campus announcements, upcoming events and deadlines. Optional browser notifications are available when configured and permitted.",
-  },
-  {
     icon: <IceCreamBowl size={24} />,
     title: "Spatial",
     text: "Gender, role and time-based access policies rendered honestly — so everyone knows where they can and cannot go.",
@@ -55,7 +50,6 @@ const FEATURES = [
 
 const PROMPTS = [
   { icon: "🧭", q: "Where is my classroom?" },
-  { icon: "🍔", q: "Is the food court open?" },
   { icon: "🚌", q: "When does the next bus leave?" },
   { icon: "👨‍🏫", q: "Which faculty are free right now?" },
 ];
@@ -111,8 +105,8 @@ export default function Landing() {
       <a className="skip-link" href="#landing-main">Skip to main content</a>
       <header className="landing-topbar">
         <Link to="/" className="sidebar-logo" style={{ padding: 0 }}>
-          <span className="sidebar-logo-mark">✦</span>
-          <span className="sidebar-logo-text">AIKYA</span>
+          <img src={aikyaLogo} alt="AIKYA" className="aikya-official-logo" />
+
         </Link>
 
         <nav className="landing-links">
@@ -120,7 +114,6 @@ export default function Landing() {
             <Link key={l.to} to={l.to}>{l.label}</Link>
           ))}
         </nav>
-          <Link to="/notifications" className="btn btn-soft" aria-label="Campus announcements and deadlines">Updates</Link>
 
         <div style={{ marginLeft: "auto", display: "flex", gap: 10, alignItems: "center" }}>
           <button className="icon-btn" onClick={toggle} title="Toggle theme" aria-label="Toggle theme">
@@ -163,7 +156,6 @@ export default function Landing() {
           <div className="landing-viz">
             <span className="map-float-label" style={{ left: "12%", top: "8%" }}>🏫 CSE · IT BLOCK</span>
             <span className="map-float-label" style={{ right: "14%", top: "14%", animationDelay: "1s" }}>📚 KNOWLEDGE RESOURCE CENTRE</span>
-            <span className="map-float-label" style={{ left: "20%", bottom: "16%", animationDelay: "0.6s" }}>🍔 MAIN FOOD COURT</span>
             <span className="map-float-label" style={{ right: "8%", bottom: "26%", animationDelay: "1.4s" }}>🚌 TRANSPORT HUB</span>
             <span className="map-float-label" style={{ left: "6%", top: "46%", animationDelay: "2s" }}>🏠 BOYS · GIRLS HOSTEL</span>
             <CampusMap mode="dashboard" height={430} />
@@ -176,7 +168,7 @@ export default function Landing() {
             <h2>Meet the intelligence <span className="accent-text">behind your campus.</span></h2>
             <p className="section-sub">
               Ask anything in plain language. AIKYA answers from live campus data — with quick-result
-              cards for places, people, buses and events. Grounded. Never invented.
+              cards for places, buses and events. Grounded. Never invented.
             </p>
           </Reveal>
           <Reveal delay={0.05}>
@@ -195,7 +187,7 @@ export default function Landing() {
           <Reveal>
             <h2>Everything around you. <span className="accent-text">Connected.</span></h2>
             <p className="section-sub">
-              From the School of Engineering to School of Pharmacy — blocks, labs, people, food,
+              From the School of Engineering to School of Pharmacy — blocks, labs,
               transit, hostels, events and services, all mapped and connected to the campus
               intelligence layer.
             </p>
@@ -283,33 +275,6 @@ export default function Landing() {
               )}
             </div>
           )}
-        </section>
-
-        {/* ---------- SAFETY ---------- */}
-        <section className="landing-section">
-          <Reveal>
-            <div className="safety-card">
-              <div>
-                <span className="safety-eyebrow"><Siren size={14} /> When every second matters.</span>
-                <h2 style={{ textAlign: "left", marginTop: 14 }}>Emergency mode, <span style={{ color: "var(--danger)" }}>one tap away.</span></h2>
-                <ul className="safety-points">
-                  {SAFETY_POINTS.map((s) => (
-                    <li key={s}><ShieldCheck size={16} style={{ color: "var(--success)", flexShrink: 0 }} /> {s}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="safety-med" style={{ textAlign: "left" }}>
-                {medical && (
-                  <>
-                    <span className="micro">Nearest medical facility</span>
-                    <strong style={{ display: "block", fontSize: 17, margin: "6px 0 2px" }}>{medical.name}</strong>
-                    <p className="muted" style={{ fontSize: 12.5 }}>{medical.openHours || medical.description}</p>
-                  </>
-                )}
-                <Link to="/" className="btn btn-danger">Open Emergency Mode</Link>
-              </div>
-            </div>
-          </Reveal>
         </section>
 
         {/* ---------- PERSONAS ---------- */}

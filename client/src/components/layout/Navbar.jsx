@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
-import { Menu, Sun, Moon, ChevronLeft, Bell, FolderKanban, LogOut, Palmtree, ShieldCheck, Map as MapIcon } from "lucide-react";
+import { Menu, Sun, Moon, ChevronLeft, FolderKanban, LogOut, Palmtree, ShieldCheck, Map as MapIcon } from "lucide-react";
 import GlobalSearch from "../search/GlobalSearch.jsx";
 import { useTheme } from "../../app/providers/ThemeContext.jsx";
 import { useAuth } from "../../app/providers/AuthContext.jsx";
 import { NAV_SECTIONS } from "./Sidebar.jsx";
+import aikyaLogo from "../../assets/aikya-logo.png";
 
 const LABEL_MAP = Object.fromEntries(
   NAV_SECTIONS.flatMap((s) => s.items).map((i) => [i.to, i.label])
@@ -13,15 +14,9 @@ const LABEL_MAP = Object.fromEntries(
 const CENTER_LINKS = [
   { to: "/", label: "Home", exact: true },
   { to: "/map", label: "Explore" },
-  { to: "/faculty", label: "People" },
-  { to: "/canteen", label: "Food" },
   { to: "/buses", label: "Transit" },
   { to: "/events", label: "Events" },
 ];
-
-function NotificationsBell() {
-  return <Link to="/notifications" className="icon-btn" aria-label="Open notification center" title="Notifications"><Bell size={17} /></Link>;
-}
 function ProfileChip() {
   const { theme, toggle } = useTheme();
   const { user, logout } = useAuth() || {};
@@ -91,11 +86,7 @@ export default function Navbar({ onMenuClick }) {
       </button>
 
       <Link to="/" className="brand" title="AIKYA — one campus, connected">
-        <span className="brand-mark">✦</span>
-        <span>
-          <span className="brand-name">AIKYA</span>
-          <span className="brand-tag">Your Campus · One Intelligence</span>
-        </span>
+        <img src={aikyaLogo} alt="AIKYA" className="aikya-official-logo aikya-official-logo-sm" />
       </Link>
 
       <nav className="topbar-links" aria-label="Primary">
@@ -123,7 +114,6 @@ export default function Navbar({ onMenuClick }) {
       </div>
 
       <div className="topbar-right">
-        <NotificationsBell />
         <button className="icon-btn" onClick={toggle} title="Toggle theme" aria-label="Toggle theme">
           {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
         </button>

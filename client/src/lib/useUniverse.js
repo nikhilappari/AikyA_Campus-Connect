@@ -4,7 +4,7 @@ import { api } from "../api/client.js";
 const cache = new Map(), inflight = new Map(), listeners = new Set(), pendingRefresh = new Set();
 let version = 0;
 const TTL = 60000;
-const GETTERS = { faculty: () => api.getFaculty(), departments: () => api.getDepartments(), pois: () => api.getPOIs(), buses: () => api.getBuses(), events: () => api.getEvents() };
+const GETTERS = { departments: () => api.getDepartments(), pois: () => api.getPOIs(), buses: () => api.getBuses(), events: () => api.getEvents() };
 const publish = () => { version++; for (const listener of listeners) listener(); };
 const subscribe = (listener) => { listeners.add(listener); return () => listeners.delete(listener); };
 const snapshot = () => version;

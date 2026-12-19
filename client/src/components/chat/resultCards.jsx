@@ -1,7 +1,7 @@
 import { MapPin, Clock, Navigation, CalendarDays, GraduationCap } from "lucide-react";
 import { formatPrice } from "../common/ui.jsx";
 import { availabilityLabel } from "../../lib/campusInfo.js";
-import { stockLabel } from "../shops/ShopDetails.jsx";
+const stockLabel = (item) => (item?.available === false ? "Out of stock" : "Available");
 
 /* Turns an AI question into an actionable entity card using the *real*
    campus collections. Returns null when nothing matches confidently —
