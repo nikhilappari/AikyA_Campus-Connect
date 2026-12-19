@@ -20,7 +20,7 @@ export default defineConfig(({ command, isPreview, mode }) => {
       strictPort: Boolean(AIKYA_DEV_PORT),
       proxy: {
         "/api": {
-          target: AIKYA_API_PROXY_TARGET || "http://127.0.0.1:5000",
+          target: AIKYA_API_PROXY_TARGET || process.env.VITE_API_PROXY_TARGET || "http://127.0.0.1:5000",
           proxyTimeout: 15000,
           configure(proxy) {
             proxy.on("error", (_error, _request, response) => {
