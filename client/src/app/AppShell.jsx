@@ -3,7 +3,6 @@ import { Outlet } from "react-router-dom";
 import Sidebar, { BottomNav } from "../components/layout/Sidebar.jsx";
 import Navbar from "../components/layout/Navbar.jsx";
 import ChatWidget from "../components/chat/ChatWidget.jsx";
-import EmergencyFab from "../components/layout/EmergencyFab.jsx";
 import AppLoading from "./AppLoading.jsx";
 
 export default function AppShell() {
@@ -27,7 +26,6 @@ export default function AppShell() {
       </div>
       <BottomNav />
       <ChatWidget />
-      <EmergencyFab />
     </div>
   );
 }

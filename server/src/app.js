@@ -11,10 +11,8 @@ const createFacultyRouter = require("./routes/faculty");
 const createAuthRouter = require("./routes/auth");
 const createChatRouter = require("./routes/chat");
 const { createCampusDataService } = require("./services/campusDataService");
-const { createShopRouters } = require("./routes/shops");
 const createTrackingRouter = require("./routes/busTracking");
 const { createTrackingService } = require("./services/busTracking");
-const { createNotificationService } = require("./services/notifications");
 const createProjectRouter = require("./routes/projects");
 const createHostelRouter = require("./routes/hostels");
 const createAttendancePermissionRouter = require("./routes/attendancePermissions");
@@ -66,14 +64,11 @@ function createApp({ models = {}, audit, services = {}, limits = {} } = {}) {
     handler: (req, res, next) => next(new HttpError(429, "Too many requests; please try again later")) });
   const loginLimiter = limiter(limits.login || 20);
   const chatLimiter = limiter(limits.chat || 30);
-  const shopLimiter = limiter(limits.shop || 10);
   const trackingLoginLimiter = limiter(limits.trackingLogin || 60);
   const trackingUpdateLimiter = limiter(limits.trackingUpdates || 1200);
   app.use("/api/auth/login", (req, res, next) => req.method === "POST" ? loginLimiter(req, res, next) : next());
-  app.use("/api/auth/shop-owner/login", loginLimiter);
   app.use("/api/bus-tracking/devices/session", (req, res, next) => req.method === "POST" ? trackingLoginLimiter(req, res, next) : next());
   app.use("/api/bus-tracking", (req, res, next) => req.method === "POST" && /^\/trips\/[^/]+\/locations$/.test(req.path) ? trackingUpdateLimiter(req, res, next) : next());
-  app.use("/api/shop-owners/register", shopLimiter);
   app.use("/api/chat", (req, res, next) => req.method === "POST" && (req.path === "/" || req.path === "") ? chatLimiter(req, res, next) : next());
   app.use(express.json({ limit: "64kb", strict: true }));
   app.use((req, res, next) => {
@@ -94,19 +89,11 @@ function createApp({ models = {}, audit, services = {}, limits = {} } = {}) {
   app.use("/api/buses", makeCrudRouter(database.BusRoute, auditor, database));
   app.use("/api/events", makeCrudRouter(database.Event, auditor, database));
   app.use("/api/chat", createChatRouter({ QueryLog: database.QueryLog, retrieveCampusContext: createCampusDataService({ models: database }).retrieveCampusContext, ...services, limiter: pass }));
-  const shopRoutes = createShopRouters(database, auditor, shopLimiter);
-  app.use("/api/shops", shopRoutes.shops);
-  app.use("/api/shop-owners", shopRoutes.owners);
-  app.use("/api/shop-feedback", shopRoutes.feedback);
-  app.use("/api/auth", shopRoutes.auth);
   const tracking = createTrackingService({ models: database, transaction: work => mongoose.connection.transaction(work), ...services.tracking });
   app.use("/api/auth", createAuthRouter(database.Faculty, pass, database.ShopOwner, principal => { tracking.requireEnabled(); return tracking.activeDevice(principal); }, database.Student, database.Hod));
   app.locals.busTracking = tracking;
   app.use("/api/bus-tracking", createTrackingRouter({ service: tracking, models: database, audit: auditor,
     loginLimiter: pass, updateLimiter: pass }));
-  const notifications = createNotificationService({ models: database, ...services.notifications });
-  app.locals.notifications = notifications;
-  app.use("/api/notifications", require("./routes/notifications")({ service: notifications, models: database, audit: auditor, limiter: limiter(limits.push || 20) }));
   app.use("/api/projects", createProjectRouter({ models: database, audit: auditor }));
   app.use("/api/hostels", createHostelRouter({ models: database, audit: auditor, limiter: limiter(limits.hostel || 25) }));
   app.use("/api/attendance-permissions", createAttendancePermissionRouter({ models: database, audit: auditor }));

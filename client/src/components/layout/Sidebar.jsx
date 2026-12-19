@@ -1,9 +1,10 @@
 import { NavLink, Link } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import {
-  Home, Map, Users, Building2, FolderKanban, ClipboardCheck, UtensilsCrossed, Bus, Hotel, CalendarDays, ShieldCheck, PanelsLeftBottom, Sparkles, Bell,
+  Home, Map, Building2, FolderKanban, ClipboardCheck, Bus, Hotel, CalendarDays, ShieldCheck, PanelsLeftBottom, Sparkles,
 } from "lucide-react";
 import { useAuth } from "../../app/providers/AuthContext.jsx";
+import aikyaLogo from "../../assets/aikya-logo.png";
 
 export const NAV_SECTIONS = [
   {
@@ -11,20 +12,17 @@ export const NAV_SECTIONS = [
     items: [
       { to: "/", label: "Home", icon: Home, end: true },
       { to: "/map", label: "Explore", icon: Map },
-      { to: "/faculty", label: "People", icon: Users },
       { to: "/departments", label: "Departments", icon: Building2 },
       { to: "/projects", label: "Projects", icon: FolderKanban },
-      { to: "/attendance-permission", label: "Attendance Permission", icon: ClipboardCheck },
+      { to: "/attendance-permission", label: "Permissions", icon: ClipboardCheck },
     ],
   },
   {
     label: "Campus",
     items: [
-      { to: "/canteen", label: "Food", icon: UtensilsCrossed },
       { to: "/buses", label: "Transit", icon: Bus },
       { to: "/hostels", label: "Hostels", icon: Hotel },
       { to: "/events", label: "Events", icon: CalendarDays },
-      { to: "/notifications", label: "Notifications", icon: Bell },
     ],
   },
   {
@@ -38,23 +36,19 @@ export const NAV_SECTIONS = [
 export const MOBILE_NAV = [
   { to: "/", label: "Home", icon: Sparkles, end: true },
   { to: "/map", label: "Explore", icon: Map },
-  { to: "/canteen", label: "Food", icon: UtensilsCrossed },
+  { to: "/attendance-permission", label: "Permission", icon: ClipboardCheck },
   { to: "/events", label: "Events", icon: CalendarDays },
   { to: "/admin", label: "Admin", icon: ShieldCheck },
 ];
 
-function attendanceNavLabel(role) {
-  if (role === "student") return "Student Permission";
-  if (role === "hod") return "HOD Approvals";
-  if (role === "admin") return "Permission Management";
-  return "Attendance Permission";
+function attendanceNavLabel() {
+  return "Permissions";
 }
 
 export function SidebarLinks() {
   const { user } = useAuth();
-  return NAV_SECTIONS.flatMap((s, si) => [
-    <div key={`label-${si}`} className="sidebar-section-label">{s.label}</div>,
-    ...s.items.map((item) => {
+  return NAV_SECTIONS.flatMap((s) =>
+    s.items.map((item) => {
       const label = item.to === "/attendance-permission" ? attendanceNavLabel(user?.role) : item.label;
       return (
         <NavLink
@@ -68,8 +62,8 @@ export function SidebarLinks() {
           <span className="sl-label">{label}</span>
         </NavLink>
       );
-    }),
-  ]);
+    })
+  );
 }
 
 export default function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose }) {
@@ -94,25 +88,26 @@ export default function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMob
       {mobileOpen && <div className="sidebar-backdrop" onClick={onMobileClose} aria-hidden />}
       <aside className={`sidebar${collapsed ? " collapsed" : ""}${mobileOpen ? " open" : ""}`} onKeyDown={keyboard}>
         <button ref={closeButton} className="btn btn-soft sidebar-mobile-close" onClick={onMobileClose}>Close navigation</button>
-        <Link to="/" className="sidebar-logo">
-          <span className="sidebar-logo-mark">✦</span>
-          <span className="sidebar-logo-text">AIKYA</span>
+        <Link to="/" className="sidebar-logo" aria-label="AIKYA Home">
+          <img src={aikyaLogo} alt="AIKYA" className="aikya-official-logo" />
         </Link>
 
-        <nav className="sidebar-nav" aria-label="Campus pages" onClick={event => { if (event.target.closest("a")) onMobileClose(); }}>
-          <SidebarLinks />
-        </nav>
+        <div className="sidebar-card">
+          <nav className="sidebar-nav" aria-label="Campus pages" onClick={event => { if (event.target.closest("a")) onMobileClose(); }}>
+            <SidebarLinks />
+          </nav>
 
-        <div className="sidebar-footer">
-          <button
-            className="icon-btn sidebar-toggle-desktop"
-            onClick={onToggleCollapse}
-            title="Collapse sidebar"
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          >
-            <PanelsLeftBottom size={16} />
-          </button>
-          <span className="micro">ONE CAMPUS · CONNECTED</span>
+          <div className="sidebar-footer">
+            <button
+              className="icon-btn sidebar-toggle-desktop"
+              onClick={onToggleCollapse}
+              title="Collapse sidebar"
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              <PanelsLeftBottom size={16} />
+            </button>
+            <span className="micro">ONE CAMPUS · CONNECTED</span>
+          </div>
         </div>
       </aside>
     </>

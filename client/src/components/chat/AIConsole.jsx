@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Sparkles, Send, Mic, Paperclip, ArrowRight, RotateCcw } from "lucide-react";
+import { Sparkles, Send, Mic, Paperclip, ArrowRight, RotateCcw, Building2, BookOpen, CalendarDays, Bus } from "lucide-react";
 import { useCampusChat } from "../../lib/useCampusChat.js";
 import ChatEvidence, { evidenceCard } from "./ChatEvidence.jsx";
 import { default as ResultCard } from "./resultCards.jsx";
 import AIOrb from "./AIOrb.jsx";
+import chatbotLogo from "../../assets/chatbot-logo.png";
 import { useToast } from "../../app/providers/ToastContext.jsx";
 
 const SUGGESTIONS = [
-  { label: "Find academic buildings", q: "List academic buildings" },
-  { label: "Where is the library?", q: "Where is the library?" },
-  { label: "Check today's events", q: "What events are happening today?" },
-  { label: "Find available faculty", q: "Is any faculty available now?" },
+  { label: "Academic Buildings", hint: "Locate blocks & labs", q: "List academic buildings", icon: Building2 },
+  { label: "Central Library", hint: "Hours & location", q: "Where is the library?", icon: BookOpen },
+  { label: "Today's Events", hint: "Campus schedule", q: "What events are happening today?", icon: CalendarDays },
+  { label: "Bus Routes", hint: "Stops & timings", q: "Which bus routes are active?", icon: Bus },
 ];
 
 function greeting() {
@@ -65,12 +66,12 @@ export default function AIConsole({ data }) {
     <div className={`ai-hero ${showWelcome ? "" : "ai-hero-chatting"}`}>
       <div className="ai-hero-head">
         <span className="ai-avatar" style={{ width: 40, height: 40 }}>
-          <Sparkles size={18} />
+          <img src={chatbotLogo} alt="AIKYA AI" className="chatbot-logo-img" />
         </span>
         <div>
           <div className="ai-hero-title">AIKYA AI</div>
           <div className="muted" style={{ fontSize: 11.5 }}>
-            Campus answers from recorded information
+            Campus Intelligence Assistant
           </div>
         </div>
         <div className="ai-hero-actions">
@@ -110,8 +111,8 @@ export default function AIConsole({ data }) {
                 alignItems: "center",
               }}
             >
-              <div className="ai-greet">{greeting()} 👋</div>
-              <p className="ai-sub">How can I help you on campus today?</p>
+              <div className="ai-greet">{greeting()}</div>
+              <p className="ai-sub">Ask about campus buildings, bus routes, departments, or events.</p>
               <div className="pill-row">
                 {SUGGESTIONS.map((s) => (
                   <button
@@ -119,11 +120,11 @@ export default function AIConsole({ data }) {
                     className="pill-chip"
                     onClick={() => send(s.q)}
                   >
-                    <Sparkles
-                      size={13}
-                      style={{ color: "var(--accent-strong)" }}
-                    />{" "}
-                    {s.label}
+                    <span className="pill-chip-ic"><s.icon size={15} /></span>
+                    <span className="pill-chip-text">
+                      <strong>{s.label}</strong>
+                      <small>{s.hint}</small>
+                    </span>
                   </button>
                 ))}
               </div>

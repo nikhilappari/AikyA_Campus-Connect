@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Send, X, Sparkles, RotateCcw } from "lucide-react";
+import chatbotLogo from "../../assets/chatbot-logo.png";
 import { useCampusChat } from "../../lib/useCampusChat.js";
 import ChatEvidence, { evidenceCard } from "./ChatEvidence.jsx";
 import { useUniverse } from "../../lib/useUniverse.js";
@@ -57,7 +58,7 @@ export default function ChatWidget() {
         onClick={() => setOpen((o) => !o)}
         aria-label="Open AIKYA AI"
       >
-        {open ? <X size={22} /> : <Sparkles size={22} />}
+        {open ? <X size={22} /> : <img src={chatbotLogo} alt="AIKYA AI" className="chatbot-logo-fab" />}
         <span className="ai-status" />
       </button>
 
@@ -72,7 +73,7 @@ export default function ChatWidget() {
           >
             <div className="ai-panel-head">
               <div className="ai-avatar">
-                <Sparkles size={18} />
+                <img src={chatbotLogo} alt="AIKYA AI" className="chatbot-logo-img" />
               </div>
               <div className="ai-panel-head-text">
                 <strong

@@ -3,9 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../app/providers/AuthContext.jsx";
 import AdminCrud from "../components/admin/AdminCrud.jsx";
 import FacultyPortal from "../components/faculty/FacultyPortal.jsx";
-import { ShopAdmin, ShopCatalogEditor, ShopOwnerRegistration } from "../components/shops/ShopManagement.jsx";
 import BusTrackingAdmin from "../components/buses/BusTrackingAdmin.jsx";
-import NotificationAdmin from "../components/notifications/NotificationAdmin.jsx";
 import { ENTITIES } from "../components/admin/entityConfig.js";
 
 function Login() {
@@ -32,19 +30,18 @@ function Login() {
     <div className="admin-login-wrap">
       <form className="admin-login" onSubmit={handleSubmit}>
         <h2>Sign in</h2>
-        <p className="muted" style={{ margin: "0 0 4px" }}>Sign in as student, faculty, coordinator, campus admin, or shop owner.</p>
+        <p className="muted" style={{ margin: "0 0 4px" }}>Sign in as student, faculty, coordinator, or campus admin.</p>
 
         <div className="faculty-role-switch" style={{ flexWrap: "wrap" }}>
           <button type="button" className={mode === "student" ? "active" : ""} onClick={() => { setMode("student"); setError(""); }}>Student</button>
           <button type="button" className={mode === "faculty" ? "active" : ""} onClick={() => { setMode("faculty"); setError(""); }}>Faculty</button>
           <button type="button" className={mode === "coordinator" ? "active" : ""} onClick={() => { setMode("coordinator"); setError(""); }}>Coordinator</button>
           <button type="button" className={mode === "admin" ? "active" : ""} onClick={() => { setMode("admin"); setError(""); }}>Admin</button>
-          <button type="button" className={mode === "shop_owner" ? "active" : ""} onClick={() => { setMode("shop_owner"); setError(""); }}>Shop</button>
         </div>
 
         <label className="admin-field">
           <span>
-            {mode === "admin" ? "Admin username" : mode === "student" ? "Roll number or student email" : mode === "shop_owner" ? "Shop-owner email" : "Faculty email"}
+            {mode === "admin" ? "Admin username" : mode === "student" ? "Roll number or student email" : "Faculty email"}
           </span>
           <input value={username} onChange={(e) => setUsername(e.target.value)} autoFocus
             placeholder={mode === "admin" ? "admin" : mode === "student" ? "24B11AI016 or email" : "you@adityauniversity.in"} />
@@ -58,7 +55,6 @@ function Login() {
           {loading ? "Signing in..." : "Sign in"}
         </button>
       </form>
-      <ShopOwnerRegistration />
     </div>
   );
 }
@@ -79,9 +75,7 @@ function AdminDashboard() {
         </div>
       </header>
       <nav className="admin-tabs">
-        <button className={`admin-tab ${active === "notifications" ? "active" : ""}`} onClick={() => setActive("notifications")}>Announcements</button>
         <button className={`admin-tab ${active === "bus-tracking" ? "active" : ""}`} onClick={() => setActive("bus-tracking")}>Bus tracking</button>
-        <button className={`admin-tab ${active === "shop-management" ? "active" : ""}`} onClick={() => setActive("shop-management")}>Shops & owners</button>
         {ENTITIES.map((e) => (
           <button
             key={e.key}
@@ -93,7 +87,7 @@ function AdminDashboard() {
         ))}
       </nav>
       <main className="admin-main">
-        {active === "notifications" ? <NotificationAdmin /> : active === "bus-tracking" ? <BusTrackingAdmin /> : active === "shop-management" ? <ShopAdmin /> : <AdminCrud key={entity.key} entity={entity} />}
+        {active === "bus-tracking" ? <BusTrackingAdmin /> : <AdminCrud key={entity.key} entity={entity} />}
       </main>
     </div>
   );
@@ -126,7 +120,6 @@ export default function Admin() {
       </div>
     );
   }
-  if (user?.role === "shop_owner") return <div className="admin-page"><header className="admin-header"><h1>Shop owner portal</h1><button className="admin-btn" onClick={logout}>Log out</button></header><ShopCatalogEditor owner /></div>;
   if (user?.role !== "admin") return <div className="admin-page"><p>Use the dedicated driver tracking page for device sessions.</p><button className="admin-btn" onClick={logout}>Log out</button></div>;
   return <div className="admin-page"><AdminDashboard /></div>;
 }

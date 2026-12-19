@@ -1,19 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Search as SearchIcon, MapPin, User, Calendar, Utensils, Building2, Bus } from "lucide-react";
+import { Search as SearchIcon, MapPin, Calendar, Utensils, Building2, Bus } from "lucide-react";
 import { useUniverse } from "../../lib/useUniverse.js";
 
 const QUICK_SUGGESTIONS = [
-  { label: "Find faculty", q: "faculty" },
-  { label: "Find food", q: "canteen" },
+  { label: "Departments", q: "department" },
   { label: "Library", q: "library" },
   { label: "Bus routes", q: "bus" },
   { label: "Events", q: "event" },
 ];
 
 function iconFor(ref) {
-  if (ref.kind === "faculty") return <User size={18} />;
   if (ref.kind === "event") return <Calendar size={18} />;
   if (ref.kind === "bus") return <Bus size={18} />;
   if (ref.kind === "shop") return <Utensils size={18} />;
@@ -21,23 +19,14 @@ function iconFor(ref) {
   return <MapPin size={18} />;
 }
 
-function toRefs(faculty, departments, pois, buses, events) {
+function toRefs(departments, pois, buses, events) {
   const out = [];
-  for (const f of faculty || []) {
-    out.push({
-      kind: "faculty",
-      label: f.name,
-      sub: `${f.designation} · ${f.departmentName} · ${f.cabin || ""} · ${f.block || ""}`,
-      to: "/faculty",
-      _id: f._id,
-    });
-  }
   for (const d of departments || []) {
     out.push({ kind: "department", label: d.name, sub: `${d.block} · ${d.floor} · HOD ${d.hod || ""}`, to: "/departments" });
   }
   for (const p of pois || []) {
-    if (p.type === "shop") out.push({ kind: "shop", label: p.name, sub: p.openHours || "", to: "/canteen" });
-    else out.push({ kind: "poi", label: p.name, sub: `${p.block || ""} ${p.openHours ? "· " + p.openHours : ""}`, to: "/map" });
+    if (p.type === "shop") continue;
+    out.push({ kind: "poi", label: p.name, sub: `${p.block || ""} ${p.openHours ? "· " + p.openHours : ""}`, to: "/map" });
   }
   for (const b of buses || []) {
     out.push({ kind: "bus", label: `Bus Route ${b.routeNumber}`, sub: b.routeDescription || "", to: "/buses" });
@@ -56,7 +45,7 @@ export default function GlobalSearch({ compact = false, size = "md" }) {
   const paletteInputRef = useRef(null);
 
   const allRefs = useMemo(
-    () => toRefs(data.faculty, data.departments, data.pois, data.buses, data.events),
+    () => toRefs(data.departments, data.pois, data.buses, data.events),
     [data]
   );
 
@@ -69,9 +58,7 @@ export default function GlobalSearch({ compact = false, size = "md" }) {
     const byKind = (kind) => matches.filter((m) => m.kind === kind);
     const out = [];
     const order = [
-      ["faculty", "People"],
       ["poi", "Locations"],
-      ["shop", "Food"],
       ["department", "Departments"],
       ["bus", "Transport"],
       ["event", "Events"],
@@ -128,7 +115,7 @@ export default function GlobalSearch({ compact = false, size = "md" }) {
         value={query}
         readOnly
         onFocus={openPalette}
-        placeholder={compact ? "Search campus..." : "Search anything — people, places, food, events…"}
+        placeholder={compact ? "Search campus..." : "Search anything — places, departments, events…"}
         style={size === "lg" ? { padding: "16px 18px 16px 48px", fontSize: 15.5 } : undefined}
         aria-label="Search campus"
       />
