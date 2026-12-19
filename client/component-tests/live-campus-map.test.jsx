@@ -114,3 +114,21 @@ test("a temporary GPS signal loss hides the stale dot and recovers on the next f
   expect(result.current.location.latitude).toBe(17.091);
   expect(result.current.error).toBeNull();
 });
+
+test("temporary high accuracy failure falls back to a lower-power location fix and keeps the watch", () => {
+  let watchSuccess, watchFailure, fallbackSuccess;
+  const getCurrentPosition = jest.fn(ok => { fallbackSuccess = ok; });
+  Object.defineProperty(navigator, "geolocation", { configurable: true, value: {
+    watchPosition: (ok, fail) => { watchSuccess = ok; watchFailure = fail; return 11; },
+    clearWatch: jest.fn(), getCurrentPosition,
+  } });
+  const { result } = renderHook(() => useLiveGeolocation());
+  act(() => result.current.locate());
+  act(() => watchFailure({ code: 3 }));
+  expect(getCurrentPosition).toHaveBeenCalledWith(expect.any(Function), expect.any(Function), expect.objectContaining({ enableHighAccuracy: false }));
+  act(() => fallbackSuccess({ timestamp: Date.now(), coords: { latitude: 17.09, longitude: 82.067, accuracy: 100 } }));
+  expect(result.current.location.accuracy).toBe(100);
+  expect(result.current.tracking).toBe(true);
+  act(() => watchSuccess({ timestamp: Date.now(), coords: { latitude: 17.091, longitude: 82.068, accuracy: 10 } }));
+  expect(result.current.location.accuracy).toBe(10);
+});

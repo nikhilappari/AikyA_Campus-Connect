@@ -115,3 +115,13 @@ test("the bundled campus produces actual multi-segment routes to both mapped can
     expect(result.sourceIds.length).toBeGreaterThan(1);
   }
 });
+
+test("the mapped A–H hostel blocks are reachable from the main gate", () => {
+  const graph = buildCampusGraph(campusLayout);
+  const gate = { latitude: 17.0886, longitude: 82.069291 };
+  for (const letter of "ABCDEFGH") {
+    const destination = mappedPlaces.find(place => place.name.toLowerCase() === `${letter.toLowerCase()} block`);
+    expect(destination.type).toBe("hostel");
+    expect(findCampusRoute(graph, gate, destination).status).toBe("ready");
+  }
+});

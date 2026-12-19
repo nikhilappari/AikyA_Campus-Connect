@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpDown, DoorOpen, MapPin, Minus, Plus, Users, Briefcase, Accessibility, MoveUpRight } from "lucide-react";
 import { PLAN_WIDTH, PLAN_HEIGHT, roomRoute } from "../../data/indoorBuildings.js";
 
-const ICONS = { restroom: Users, stairs: MoveUpRight, lift: ArrowUpDown, hall: DoorOpen, club: Users, staff: Briefcase, bay: DoorOpen, open: Accessibility };
+const ICONS = { restroom: Users, stairs: MoveUpRight, lift: ArrowUpDown, hall: DoorOpen, club: Users, staff: Briefcase, bay: DoorOpen, open: Accessibility, gate: DoorOpen, court: Accessibility };
 const position = (x, y) => ({ left: `${x / PLAN_WIDTH * 100}%`, top: `${y / PLAN_HEIGHT * 100}%` });
 
 function RouteLine({ points }) {
@@ -29,24 +29,43 @@ export default function FloorPlan({ floor, selected, onSelect, route }) {
     scroll.scrollLeft = center * scroll.scrollWidth - scroll.clientWidth / 2;
   }, [selected, floor.level, zoom]);
   const points = route && route.destination.floor.level === floor.level
-    ? roomRoute(floor, route.destination.room, route.transport) : null;
+    ? roomRoute(floor, route.destination.room, route.transport)
+    : route?.startRoom && route.origin === floor.level
+      ? roomRoute(floor, floor.rooms.find(room => room.id === route.transport), route.startRoom)
+      : null;
   return <>
     <div className="indoor-plan-area">
       <div ref={scrollArea} className="indoor-plan-scroll" tabIndex={0} aria-label={`${floor.name} floor plan, scroll to explore`}>
-        <div className="indoor-blueprint" style={{ width: `${zoom * 100}%`, minWidth: `${zoom * 540}px` }}>
-          <div className="indoor-footprint" />
+        <div className={`indoor-blueprint${floor.layout === "courtyard" ? " courtyard-plan" : ""}`} style={{ width: `${zoom * 100}%`, minWidth: `${zoom * 540}px` }}>
+          {floor.layout === "u-shaped" ? <>
+            <svg className="indoor-u-outline" viewBox="0 0 1000 440" aria-hidden="true">
+              <path d="M20 30 H980 V420 H750 V170 H250 V420 H20 Z" />
+            </svg>
+            <span className="indoor-cross-corridor">CROSS-CORRIDOR</span>
+          </> : floor.layout === "courtyard" ? <>
+            <div className="indoor-footprint" />
+            <div className={`indoor-courtyard${floor.courtyardLabel !== undefined ? " hostel-courtyard" : ""}`}><span>{floor.courtyardLabel ?? "COURTYARD"}</span></div>
+            <span className="indoor-ring-label">CORRIDOR</span>
+          </> : <><div className="indoor-footprint" />
           <span className="indoor-wing-label left">LEFT WING</span><span className="indoor-wing-label right">RIGHT WING</span>
-          <span className="indoor-corridor">COMMON CORRIDOR</span>
+          <span className="indoor-corridor">COMMON CORRIDOR</span></>}
           {floor.rooms.map(room => {
             const Icon = ICONS[room.type];
             const active = selected?.floor.level === floor.level && selected.room.id === room.id;
-            const start = route && route.transport === room.id && (route.origin === floor.level || route.destination.floor.level === floor.level);
+            const start = route && (
+              route.origin === floor.level && (route.startRoom || route.transport) === room.id ||
+              route.destination.floor.level === floor.level && route.transport === room.id
+            );
             return <button type="button" key={room.id} className={`indoor-room room-${room.type}${active ? " selected" : ""}${start ? " route-origin" : ""}`}
               style={{ ...position(room.x, room.y), width: `${room.width / PLAN_WIDTH * 100}%`, height: `${room.height / PLAN_HEIGHT * 100}%` }}
               onClick={() => onSelect(floor, room)} aria-label={room.name} aria-pressed={active}>
               <Icon size={room.type === "stairs" || room.type === "lift" ? 20 : 18} strokeWidth={1.7} />
-              <span>{room.type === "stairs" ? "Stairs" : room.name}</span>
-              <i className={`indoor-door${room.via ? " side-door" : ""}`} aria-hidden="true" />
+              <span>{room.id === "stairs" ? "Stairs" : room.name}</span>
+              <i className={`indoor-door${room.doorSide === "top" ? " top-door" : room.doorSide === "left" ? " left-door" : room.doorSide === "right" || room.via ? " side-door" : ""}`} style={floor.layout === "courtyard" ? {
+                left: `${(room.door[0] - room.x) / room.width * 100}%`,
+                top: `${(room.door[1] - room.y) / room.height * 100}%`,
+                transform: "translate(-50%, -50%)", right: "auto", bottom: "auto",
+              } : undefined} aria-hidden="true" />
             </button>;
           })}
           {points && <RouteLine points={points} />}
