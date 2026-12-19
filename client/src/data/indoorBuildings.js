@@ -116,6 +116,38 @@ function visveswarayaFloor(level) {
     layout: "courtyard", rooms };
 }
 
+function academicBhavanFloor(level, buildingId) {
+  const plan = visveswarayaFloor(level);
+  const r = courtyardRoom;
+
+  if (buildingId === "ratan-tata-bhavan" && level === 1) {
+    return { ...plan, description: "Library · entire first floor", rooms: [
+      r("library-rear", "Library · rear wing", "hall", 20, 30, 800, 58, "top"),
+      r("library-left", "Library · left wing", "hall", 20, 88, 160, 332, "left"),
+      r("library-front", "Library · front wing", "hall", 180, 352, 640, 68, "bottom"),
+      r("library-right", "Library · right wing", "hall", 820, 30, 160, 390, "right"),
+    ] };
+  }
+
+  if (level !== 0) return plan;
+
+  if (buildingId === "bhaskara-bhavan") {
+    return { ...plan, description: "Empty ground floor & entrances",
+      rooms: plan.rooms.filter(room => room.type === "gate" && room.id !== "right-gate") };
+  }
+
+  const rooms = plan.rooms.filter(room => room.id !== "pro-vc");
+  if (buildingId === "ratan-tata-bhavan") {
+    rooms.unshift(r("examination-center", "Examination Center", "staff", 20, 30, 440, 58, "top"));
+    return { ...plan, description: "Seminar Hall, Examination Center & facilities", rooms };
+  }
+  if (buildingId === "bill-gates-bhavan") {
+    return { ...plan, description: "AZIVIKA Cabin, labs & entrances", rooms: rooms.map(room =>
+      room.id === "lab-1" ? { ...room, id: "azivika", name: "AZIVIKA Cabin", type: "staff" } : room) };
+  }
+  return { ...plan, rooms };
+}
+
 function hostelFloor(level) {
   const numbered = (index, x, y, width, height, side) => {
     const number = String(level * 100 + index).padStart(3, "0");
@@ -195,6 +227,16 @@ export const indoorBuildings = [{
   campus: "Aditya · Surampalem",
   floors: [0, 1, 2, 3].map(visveswarayaFloor),
 }, ...[
+  ["bhaskara-bhavan", "Bhaskara Bhavan", "way/1592662567"],
+  ["bill-gates-bhavan", "Bill Gates Bhavan", "way/1324024049"],
+  ["kl-rao-bhavan", "KL Rao Bhavan", "way/1592644405"],
+  ["ratan-tata-bhavan", "Ratan Tata Bhavan", "way/1592644404"],
+].map(([id, name, mapId]) => ({
+  id, name,
+  mapPlaceIds: [mapId],
+  campus: "Aditya · Surampalem",
+  floors: [0, 1, 2, 3].map(level => academicBhavanFloor(level, id)),
+})), ...[
   ["A", "way/1324023955"],
   ["B", "way/1324023954"],
   ["C", "way/1324023956"],

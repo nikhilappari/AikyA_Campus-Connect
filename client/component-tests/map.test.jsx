@@ -24,6 +24,25 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); jest.restoreAllMocks(); });
 const mount = (entry = "/map") => render(<MemoryRouter initialEntries={[entry]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><CampusMap /></MemoryRouter>);
+test("the three western bhavans all have visible labels in the campus overview despite nearby labels and the map edge", () => {
+  jest.spyOn(L.Map.prototype, "getSize").mockImplementation(() => L.point(800, 600));
+  jest.spyOn(L.Map.prototype, "latLngToContainerPoint").mockImplementation(value =>
+    L.point(L.latLng(value).lng < 82.0665 ? 25 : 80, 150));
+  const bindTooltip = jest.spyOn(L.Layer.prototype, "bindTooltip");
+  mount();
+  const names = ["Ratan Tata Bhavan", "Cotton Bhavan", "Bhaskara Bhavan"];
+  const tooltip = name => bindTooltip.mock.calls.filter(([label]) => label.textContent === name).at(-1)[1];
+  for (const name of names) expect(tooltip(name).permanent).toBe(true);
+  expect(tooltip("Ratan Tata Bhavan").offset.x).toBeGreaterThan(0);
+  const positions = names.map((name, i) => L.point(i === 1 ? 80 : 25, 150).add(tooltip(name).offset));
+  for (let i = 0; i < positions.length; i++) {
+    for (let j = 0; j < i; j++) {
+      expect(Math.abs(positions[i].x - positions[j].x) >= 92 || Math.abs(positions[i].y - positions[j].y) >= 44).toBe(true);
+    }
+  }
+  fireEvent.click(screen.getByRole("button", { name: "Labels", exact: true }));
+  for (const name of names) expect(tooltip(name).permanent).toBe(false);
+});
 test("map has no campus pins and search opens building details with Escape support", () => {
   const marker = jest.spyOn(L, "marker");
   mount();
@@ -358,6 +377,41 @@ test("Visveswaraya Bhavan opens by its supplied spelling and navigates on all fo
   }
   fireEvent.click(screen.getByRole("link", { name: "Walking directions to Visveswaraya Bhavan" }));
   expect(screen.getByLabelText("Walking route summary")).toBeTruthy();
+});
+
+test.each([
+  ["Bhaskara Bhavan", "Bhaskara Bhavan", "Main gate"],
+  ["Bill Gates Bhavan", "Bill Gates Bhavan", "AZIVIKA Cabin"],
+  ["K.L. Rao Bhavan", "KL Rao Bhavan", "Seminar Hall"],
+  ["Ratan Tata Bhavan", "Ratan Tata Bhavan", "Examination Center"],
+])("%s opens its courtyard indoor map from a campus directory search", (directoryName, name, groundRoom) => {
+  mockState.data.pois.push({ _id: "academic-block", type: "block", name: directoryName });
+  render(<MemoryRouter initialEntries={["/map"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <Routes><Route path="/map" element={<CampusMap />} />
+      <Route path="/map/indoor/:buildingId" element={<Buildings />} /></Routes>
+  </MemoryRouter>);
+  fireEvent.change(screen.getByLabelText("Search on map"), { target: { value: directoryName } });
+  fireEvent.keyDown(screen.getByLabelText("Search on map"), { key: "Enter" });
+  fireEvent.click(screen.getByRole("button", { name: "Show detailed view" }));
+  expect(screen.getByRole("heading", { name })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Pro VC Cabin" })).toBeNull();
+  expect(screen.getByRole("button", { name: groundRoom })).toBeTruthy();
+  if (name === "Bhaskara Bhavan") {
+    expect(screen.queryByRole("button", { name: "Seminar Hall" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Right gate" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Left gate" })).toBeTruthy();
+  }
+  if (name === "Ratan Tata Bhavan") {
+    expect(screen.getByRole("button", { name: "Seminar Hall" })).toBeTruthy();
+    fireEvent.change(screen.getByRole("textbox", { name: "Search rooms and facilities" }), { target: { value: "Library" } });
+    fireEvent.click(screen.getByRole("button", { name: /Library · right wing.*Level 1/ }));
+    expect(screen.getByRole("button", { name: "View Level 1" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByRole("button", { name: "Room 101" })).toBeNull();
+  }
+  fireEvent.click(screen.getByRole("button", { name: "Show Level 3 on building" }));
+  fireEvent.click(screen.getByRole("button", { name: "Room 301" }));
+  fireEvent.click(screen.getByRole("button", { name: "Start navigation" }));
+  expect(screen.getByLabelText("Indoor directions")).toBeTruthy();
 });
 
 test.each(["F", "G", "H"])("hostel %s opens from campus search and routes from the ground gate to level four", letter => {

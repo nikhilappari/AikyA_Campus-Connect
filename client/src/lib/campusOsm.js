@@ -64,23 +64,34 @@ export function withCampusCatalog(directory) {
   return [...directory, ...catalog.filter(place => !names.has(placeNameKey(place.name)))];
 }
 
-// Resolve only unique, exact names (ignoring spaces/case/punctuation). Do not
-// infer a building from a nearby point, a description, or a similar spelling.
+// Match unique exact names, including the known indoor buildings whose OSM
+// names differ from their campus directory names.
 export function resolveMapPlaces(directory, mapped = mappedPlaces) {
   const byName = new Map(), directoryCounts = new Map();
+  const aliases = new Map();
+  for (const building of indoorBuildings) {
+    for (const place of mapped.filter(place => building.mapPlaceIds.includes(place.osmId))) {
+      const sourceName = place.osmTags.name || place.osmTags["name:en"];
+      if (sourceName) aliases.set(placeNameKey(sourceName), placeNameKey(building.name));
+    }
+  }
+  const matchingKey = name => {
+    const key = placeNameKey(name);
+    return aliases.get(key) || key;
+  };
   for (const place of mapped) {
     const name = place.osmTags.name || place.osmTags["name:en"];
     if (!name) continue;
-    const key = placeNameKey(name);
+    const key = matchingKey(name);
     byName.set(key, [...(byName.get(key) || []), place]);
   }
   for (const place of directory) {
-    const key = placeNameKey(place.name);
+    const key = matchingKey(place.name);
     directoryCounts.set(key, (directoryCounts.get(key) || 0) + 1);
   }
   const used = new Set();
   const resolved = directory.map(place => {
-    const key = placeNameKey(place.name);
+    const key = matchingKey(place.name);
     const candidates = byName.get(key) || [];
     if (candidates.length === 1 && directoryCounts.get(key) === 1) {
       const match = candidates[0];
