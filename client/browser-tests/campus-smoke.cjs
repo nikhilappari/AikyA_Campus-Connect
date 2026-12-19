@@ -255,7 +255,7 @@ async function run() {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Shop page must not overflow on mobile");
     await page.screenshot({ path: path.join(screenshots, "shops-mobile.png"), fullPage: true });
     await page.goto(origin + "/admin");
-    await page.getByRole("button", { name: "Shop owner", exact: true }).click();
+    await page.getByRole("button", { name: "Shop", exact: true }).click();
     await page.getByLabel("Shop-owner email").fill(shopOwner.email);
     await page.getByLabel("Password", { exact: true }).fill(ownerPassword);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
