@@ -62,19 +62,40 @@ export default function useCampusLayout(mapRef, { layout: campusLayout = savedLa
       layers.forEach(featureLayer => {
       const feature = featureLayer.feature;
       const place = mappedPlaceIndex.get(feature.id);
+      const displayName = feature.id === "way/1324024051"
+        ? "Flag"
+        : feature.id === "node/12252014779" || /^ball canteen$/i.test(place.name || "")
+          ? "Canteens"
+          : place.name;
       const label = document.createElement("span");
-      label.textContent = place.name;
+      label.textContent = displayName;
       const position = map.latLngToContainerPoint([place.latitude, place.longitude]);
-      const width = Math.min(148, Math.max(65, place.name.length * 6 + 16));
-      const box = { left: position.x - width / 2 - 5, right: position.x + width / 2 + 5, top: position.y - 22, bottom: position.y + 22 };
-      const visibleInMap = box.left >= 0 && box.right <= size.x && box.top >= 0 && box.bottom <= size.y;
-      const overlaps = occupied.some(other => box.left < other.right && box.right > other.left && box.top < other.bottom && box.bottom > other.top);
-      const permanent = labels && !!(feature.properties.name || feature.properties["name:en"]) && !feature.properties.highway && visibleInMap && !overlaps;
+      const isVerticalLabel = /laund|^canteens$/i.test(displayName || "");
+      const span = Math.min(110, Math.max(36, displayName.length * 4.4 + 8));
+      const halfW = isVerticalLabel ? 7 : span / 2 + 2;
+      const halfH = isVerticalLabel ? span / 2 + 2 : 9;
+      const isBuilding = !!feature.properties.building;
+      const isNamedArtwork = feature.id === "way/1324024051" || feature.id === "way/1324007509" || feature.id === "node/12252014779";
+      const isHiddenLabel = feature.id === "node/12251987840" || /^aditya college of engineering and technology$/i.test(displayName || "");
+      const hasLabel = labels && !isHiddenLabel && !!(feature.properties.name || feature.properties["name:en"] || feature.id === "way/1324024051") && !feature.properties.highway;
+      const box = {
+        left: position.x - halfW,
+        right: position.x + halfW,
+        top: position.y - halfH,
+        bottom: position.y + halfH,
+      };
+      const inView = box.left >= 0 && box.right <= size.x && box.top >= 0 && box.bottom <= size.y;
+      const hitsAny = occupied.some(other => box.left < other.right && box.right > other.left && box.top < other.bottom && box.bottom > other.top);
+      // Keep building and monument labels pinned at their own center so they never jump on zoom.
+      const permanent = hasLabel && inView && (isBuilding || isNamedArtwork || !hitsAny);
       if (permanent) occupied.push(box);
       featureLayer.unbindTooltip();
       featureLayer.bindTooltip(label, {
         permanent,
-        direction: "center", className: `osm-place-label${place._id === selectedId ? " osm-label-selected" : ""}`, opacity: 1,
+        direction: "center",
+        offset: [0, 0],
+        className: `osm-place-label${isVerticalLabel ? " osm-label-vertical" : ""}${place._id === selectedId ? " osm-label-selected" : ""}`,
+        opacity: 1,
       });
       });
     };
