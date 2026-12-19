@@ -105,6 +105,7 @@
 .campus-explorer .osm-building:hover { fill-opacity: .5; stroke-width: 2.5; }
 .campus-explorer .osm-selected { filter: drop-shadow(0 0 5px #dca34f55); }
 .campus-explorer .osm-place-label { border: 1px solid #dce6dc; border-radius: 6px; color: #34544c; font-size: 10px; font-weight: 550; padding: 5px 8px; background: #fffffff5; box-shadow: 0 3px 9px #13372e10; }
+.campus-explorer .osm-overview-label { box-sizing: border-box; width: 82px; padding: 3px 5px; line-height: 1.25; font-weight: 650; white-space: normal; }
 .campus-explorer .osm-label-selected { border-color: #dba75c; background: #fff9ed; color: #875d23; }
 .campus-explorer .campus-map-topbar { top: 18px; left: 18px; right: 70px; gap: 8px; }
 .campus-explorer .campus-map-topbar .seg-ctrl, .campus-explorer .campus-layer-controls { padding: 4px; border: 1px solid var(--atlas-line); border-radius: 12px; background: var(--atlas-panel); box-shadow: var(--atlas-shadow); }

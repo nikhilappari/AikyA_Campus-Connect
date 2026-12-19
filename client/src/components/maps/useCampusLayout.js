@@ -2,6 +2,12 @@ import { useEffect, useMemo } from "react";
 import L from "leaflet";
 import { campusLayout as savedLayout, featureToPlace, OSM_ATTRIBUTION, MAP_COLORS } from "../../lib/campusOsm.js";
 
+const overviewNames = new Map([
+  ["way/1592644404", "Ratan Tata Bhavan"],
+  ["way/1434240681", "Cotton Bhavan"],
+  ["way/1592662567", "Bhaskara Bhavan"],
+]);
+
 export default function useCampusLayout(mapRef, { layout: campusLayout = savedLayout, visible, labels = true, filter = "all", selectedId, onSelect }) {
   const mappedPlaceIndex = useMemo(() => new Map(campusLayout.features.map(feature => [feature.id, featureToPlace(feature)])), [campusLayout]);
   useEffect(() => {
@@ -55,27 +61,46 @@ export default function useCampusLayout(mapRef, { layout: campusLayout = savedLa
     const labelPlaces = () => {
       const occupied = [];
       const size = map.getSize();
+      const labelBox = (position, halfWidth) => ({
+        left: position.x - halfWidth, right: position.x + halfWidth,
+        top: position.y - 22, bottom: position.y + 22,
+      });
+      const available = box => box.left >= 0 && box.right <= size.x && box.top >= 0 && box.bottom <= size.y &&
+        !occupied.some(other => box.left < other.right && box.right > other.left && box.top < other.bottom && box.bottom > other.top);
       const layers = layer.getLayers().sort((a, b) => {
-        const priority = feature => mappedPlaceIndex.get(feature.id)._id === selectedId ? 0 : feature.properties.building ? 1 : 2;
+        const priority = feature => mappedPlaceIndex.get(feature.id)._id === selectedId ? 0
+          : overviewNames.has(feature.id) ? 1 : feature.properties.building ? 2 : 3;
         return priority(a.feature) - priority(b.feature);
       });
       layers.forEach(featureLayer => {
-      const feature = featureLayer.feature;
-      const place = mappedPlaceIndex.get(feature.id);
-      const label = document.createElement("span");
-      label.textContent = place.name;
-      const position = map.latLngToContainerPoint([place.latitude, place.longitude]);
-      const width = Math.min(148, Math.max(65, place.name.length * 6 + 16));
-      const box = { left: position.x - width / 2 - 5, right: position.x + width / 2 + 5, top: position.y - 22, bottom: position.y + 22 };
-      const visibleInMap = box.left >= 0 && box.right <= size.x && box.top >= 0 && box.bottom <= size.y;
-      const overlaps = occupied.some(other => box.left < other.right && box.right > other.left && box.top < other.bottom && box.bottom > other.top);
-      const permanent = labels && !!(feature.properties.name || feature.properties["name:en"]) && !feature.properties.highway && visibleInMap && !overlaps;
-      if (permanent) occupied.push(box);
-      featureLayer.unbindTooltip();
-      featureLayer.bindTooltip(label, {
-        permanent,
-        direction: "center", className: `osm-place-label${place._id === selectedId ? " osm-label-selected" : ""}`, opacity: 1,
-      });
+        const feature = featureLayer.feature;
+        const place = mappedPlaceIndex.get(feature.id);
+        const label = document.createElement("span");
+        const overviewName = overviewNames.get(feature.id);
+        label.textContent = overviewName || place.name;
+        const anchor = map.latLngToContainerPoint([place.latitude, place.longitude]);
+        const width = overviewName ? 82 : Math.min(148, Math.max(65, label.textContent.length * 6 + 16));
+        const halfWidth = width / 2 + 5;
+        let position = anchor;
+        // Place nearby western campus labels around their building centres when
+        // they would otherwise overlap at the full-campus zoom level.
+        if (overviewName && anchor.x >= 0 && anchor.x <= size.x && anchor.y >= 0 && anchor.y <= size.y) {
+          const offsets = [[0, 0], [0, -44], [0, 44], [-46, 0], [46, 0],
+            [-46, -44], [46, -44], [-46, 44], [46, 44], [0, -88], [0, 88]];
+          const candidates = offsets.map(([x, y]) => L.point(
+            Math.max(halfWidth, Math.min(size.x - halfWidth, anchor.x + x)),
+            Math.max(22, Math.min(size.y - 22, anchor.y + y)),
+          ));
+          position = candidates.find(candidate => available(labelBox(candidate, halfWidth))) || anchor;
+        }
+        const box = labelBox(position, halfWidth);
+        const permanent = labels && !!(overviewName || feature.properties.name || feature.properties["name:en"]) && !feature.properties.highway && available(box);
+        if (permanent) occupied.push(box);
+        featureLayer.unbindTooltip();
+        featureLayer.bindTooltip(label, {
+          permanent, offset: position.subtract(anchor),
+          direction: "center", className: `osm-place-label${overviewName ? " osm-overview-label" : ""}${place._id === selectedId ? " osm-label-selected" : ""}`, opacity: 1,
+        });
       });
     };
     labelPlaces();
