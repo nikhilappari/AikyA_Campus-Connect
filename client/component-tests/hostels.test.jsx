@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Hostels from "../src/pages/Hostels.jsx";
 import { api } from "../src/api/client.js";
@@ -77,6 +77,9 @@ afterEach(() => {
 test("Hostels module renders fee structure, rules, food timings/menu, and parent/visitor booking", async () => {
   mount(<Hostels />);
   expect(await screen.findByText("Campus Hostel Amenities & Safety")).toBeTruthy();
+  const indoorMaps = within(screen.getByRole("region", { name: "Hostel indoor maps" }));
+  expect(indoorMaps.getAllByRole("link", { name: "Indoor map" })).toHaveLength(8);
+  expect(indoorMaps.getAllByRole("link", { name: "Indoor map" }).at(-1).getAttribute("href")).toBe("/map/indoor/hostel-h");
 
   // Clicking Book Parent Stay immediately displays hostel contact details to call
   const bookButtons = screen.getAllByRole("button", { name: "Book Parent Stay" });

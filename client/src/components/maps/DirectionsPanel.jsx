@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { X, Minus, LocateFixed, Accessibility, ExternalLink, Footprints, Route, ArrowUp, CornerUpLeft, CornerUpRight, RotateCcw, Flag, Focus, Network, Volume2, VolumeX, Copy, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { hasCoordinates, isVerified } from "../../lib/campusInfo.js";
+import { Link } from "react-router-dom";
+import { indoorMapPath } from "../../data/indoorBuildings.js";
 import { useGeolocation } from "../../lib/useGeolocation.js";
 
 export default function DirectionsPanel({ target, origin: originProp, onLocate, onClose, route,
   startId = "gate", startPlaces = [], onStartChange, routeOrigin,
   avoidSteps = false, onAvoidStepsChange, showNodes = false, onToggleNodes,
-  onFitRoute, onRequestLocation, locating, locationError, onMinimize }) {
+  onFitRoute, onRequestLocation, locating, locationError, onMinimize, usingGateFallback = false }) {
   const [accessible, setAccessible] = useState(false);
   const [activeStep, setActiveStep] = useState(0);
   const [voiceOn, setVoiceOn] = useState(false);
@@ -15,6 +17,7 @@ export default function DirectionsPanel({ target, origin: originProp, onLocate, 
   useEffect(() => { if (geo.location || geo.error) onLocate?.(geo.location); }, [geo.location, geo.error, onLocate]);
   useEffect(() => { setActiveStep(0); }, [target?._id, startId, route?.distanceMeters]);
   const origin = originProp || geo.location;
+  const indoorPath = indoorMapPath(target);
   const ready = route?.status === "ready";
   const start = routeOrigin || origin;
   const mapsHref = hasCoordinates(target) ? `https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${hasCoordinates(start) ? `${start.latitude},${start.longitude}` : ""};${target.latitude},${target.longitude}` : null;
@@ -77,7 +80,7 @@ export default function DirectionsPanel({ target, origin: originProp, onLocate, 
     <div className="map-detail-body">
       <div className="campus-route-endpoints">
         <div><span className="route-letter">A</span><label>Starting point{onStartChange ? <select aria-label="Starting point" value={startId} onChange={e => onStartChange(e.target.value)}>
-          <option value="gate">Main gate reference</option><option value="gps">Your location</option>
+          <option value="gate">Main gate reference</option><option value="gps">Your location (automatic)</option>
           <optgroup label="Mapped campus places">{startPlaces.map(place => <option key={place._id} value={String(place._id)}>{place.name}</option>)}</optgroup>
         </select> : <strong>{start?.name || "Main gate reference"}</strong>}</label></div>
         <div><span className="route-letter destination">B</span><div><small>Destination</small><strong>{target.name}</strong></div></div>
@@ -85,6 +88,7 @@ export default function DirectionsPanel({ target, origin: originProp, onLocate, 
       <button className="btn btn-soft" onClick={onRequestLocation || geo.locate} disabled={locating ?? geo.locating}><LocateFixed size={14} /> {(locating ?? geo.locating) ? "Locating…" : "Use my location"}</button>
       {(locationError || geo.error) && <p role="alert">{locationError || geo.error}</p>}
       {origin && <p className="muted" role="status">GPS accuracy: {origin.accuracy == null ? "unknown" : `±${Math.round(origin.accuracy)} m`}{origin.accuracy > 50 ? ". Low precision; not suitable for room-level positioning." : ". Outdoor estimate only."}</p>}
+      {usingGateFallback && <p className="muted" role="status">{locating ? "Detecting your location. Showing a route from the main gate in the meantime." : "Your location is unavailable. Showing a route from the main gate until GPS is available."}</p>}
       {startId === "gate" && <p className="muted">Starting from the existing main-gate reference; its exact position is unverified.</p>}
       <div className="campus-route-options">
         {onAvoidStepsChange && <label><input type="checkbox" checked={avoidSteps} onChange={e => onAvoidStepsChange(e.target.checked)} /> Avoid mapped steps</label>}
@@ -122,7 +126,7 @@ export default function DirectionsPanel({ target, origin: originProp, onLocate, 
       </> : <div className="campus-route-unavailable"><Route size={22} /><strong>Walking route unavailable</strong><p>{route?.message || "A connected walking route could not be calculated for these locations."}</p></div>}
       <button className="btn btn-soft" onClick={() => setAccessible(value => !value)} aria-pressed={accessible}><Accessibility size={16} /> Accessibility information</button>
       {accessible && <p className="muted">No verified ramp, lift or step-free route data is recorded. Avoiding mapped steps does not guarantee accessible entry.</p>}
-      <p className="muted">Floor: {target.floor || "not recorded"}. Indoor routes are not mapped.</p>
+      {indoorPath ? <Link className="btn btn-soft" to={indoorPath}>Open indoor directions for {target.name}</Link> : <p className="muted">Floor: {target.floor || "not recorded"}. Indoor routes are not mapped.</p>}
       {mapsHref ? <a className="btn btn-soft" href={mapsHref} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Open directions in OpenStreetMap</a> : <p role="status">Valid destination coordinates are not available. Use the recorded building/floor details.</p>}
     </div>
   </div>;

@@ -166,7 +166,7 @@ export default function Landing() {
             <span className="map-float-label" style={{ left: "20%", bottom: "16%", animationDelay: "0.6s" }}>🍔 MAIN FOOD COURT</span>
             <span className="map-float-label" style={{ right: "8%", bottom: "26%", animationDelay: "1.4s" }}>🚌 TRANSPORT HUB</span>
             <span className="map-float-label" style={{ left: "6%", top: "46%", animationDelay: "2s" }}>🏠 BOYS · GIRLS HOSTEL</span>
-            <CampusMap mode="dashboard" height={430} onNavigate={() => {}} />
+            <CampusMap mode="dashboard" height={430} />
           </div>
         </section>
 
@@ -224,7 +224,7 @@ export default function Landing() {
           </Reveal>
           <Reveal delay={0.05}>
             <div className="map-focus-shell">
-              <CampusMap mode="dashboard" height={480} onNavigate={() => {}} />
+              <CampusMap mode="dashboard" height={480} />
               <div className="map-focus-foot">
                 <span className="live-pill"><span className="pulse-dot" /> Live · every marker is a real place</span>
                 <Link to="/map" className="btn btn-primary">Open full map <ArrowRight size={15} style={{ marginLeft: 2 }} /></Link>

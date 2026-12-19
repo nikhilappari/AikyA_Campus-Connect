@@ -24,6 +24,25 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); jest.restoreAllMocks(); });
 const mount = (entry = "/map") => render(<MemoryRouter initialEntries={[entry]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><CampusMap /></MemoryRouter>);
+test("the three western bhavans all have visible labels in the campus overview despite nearby labels and the map edge", () => {
+  jest.spyOn(L.Map.prototype, "getSize").mockImplementation(() => L.point(800, 600));
+  jest.spyOn(L.Map.prototype, "latLngToContainerPoint").mockImplementation(value =>
+    L.point(L.latLng(value).lng < 82.0665 ? 25 : 80, 150));
+  const bindTooltip = jest.spyOn(L.Layer.prototype, "bindTooltip");
+  mount();
+  const names = ["Ratan Tata Bhavan", "Cotton Bhavan", "Bhaskara Bhavan"];
+  const tooltip = name => bindTooltip.mock.calls.filter(([label]) => label.textContent === name).at(-1)[1];
+  for (const name of names) expect(tooltip(name).permanent).toBe(true);
+  expect(tooltip("Ratan Tata Bhavan").offset.x).toBeGreaterThan(0);
+  const positions = names.map((name, i) => L.point(i === 1 ? 80 : 25, 150).add(tooltip(name).offset));
+  for (let i = 0; i < positions.length; i++) {
+    for (let j = 0; j < i; j++) {
+      expect(Math.abs(positions[i].x - positions[j].x) >= 92 || Math.abs(positions[i].y - positions[j].y) >= 44).toBe(true);
+    }
+  }
+  fireEvent.click(screen.getByRole("button", { name: "Labels", exact: true }));
+  for (const name of names) expect(tooltip(name).permanent).toBe(false);
+});
 test("map has no campus pins and search opens building details with Escape support", () => {
   const marker = jest.spyOn(L, "marker");
   mount();
@@ -31,6 +50,7 @@ test("map has no campus pins and search opens building details with Escape suppo
   expect(marker).not.toHaveBeenCalled();
   fireEvent.change(screen.getByRole("textbox", { name: "Search on map" }), { target: { value: "North Block" } });
   fireEvent.keyDown(screen.getByRole("textbox", { name: "Search on map" }), { key: "Enter" });
+  fireEvent.click(screen.getByRole("button", { name: "Show detailed view" }));
   const panel = screen.getByRole("region", { name: "Details for Synthetic North Block" });
   expect(panel.textContent).toContain("Synthetic department");
   fireEvent.click(screen.getByRole("button", { name: "4th" }));
@@ -58,10 +78,12 @@ test("street view uses the linked center and preserves search and URL IDs across
   expect(document.querySelector("img.leaflet-tile").src).toContain("tile.openstreetmap.org");
   expect(document.querySelector(".leaflet-control-attribution").textContent).toContain("OpenStreetMap");
   expect(document.querySelector("svg.campus-layout-svg")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Show detailed view" }));
   expect(screen.getByRole("region", { name: "Details for Synthetic North Annex" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Close building details" }));
   fireEvent.change(screen.getByRole("textbox", { name: "Search on map" }), { target: { value: "North Block" } });
   fireEvent.keyDown(screen.getByRole("textbox", { name: "Search on map" }), { key: "Enter" });
+  fireEvent.click(screen.getByRole("button", { name: "Show detailed view" }));
   expect(screen.getByRole("region", { name: "Details for Synthetic North Block" })).toBeTruthy();
   const callsBeforeTheme = tiles.mock.calls.length;
   mockTheme = "dark";
@@ -98,6 +120,7 @@ test("tile failures are retryable while building details remain available", () =
   expect(screen.getByRole("alert").textContent).toContain("Street map tiles could not load");
   fireEvent.change(screen.getByRole("textbox", { name: "Search on map" }), { target: { value: "North Block" } });
   fireEvent.keyDown(screen.getByRole("textbox", { name: "Search on map" }), { key: "Enter" });
+  fireEvent.click(screen.getByRole("button", { name: "Show detailed view" }));
   expect(screen.getByRole("region", { name: "Details for Synthetic North Block" })).toBeTruthy();
   expect(screen.getAllByRole("link", { name: "OpenStreetMap" }).find(link => link.href.includes("mlat=")).href).toContain("mlat=17.09&mlon=82.067");
   fireEvent.click(screen.getByRole("button", { name: "Close building details" }));
@@ -137,18 +160,21 @@ test("published buildings and paths stay usable without campus API data or map t
   mount();
   expect(document.querySelectorAll(".osm-road").length).toBeGreaterThan(0);
   fireEvent.click(screen.getByRole("button", { name: "Show Ramanujan Bhavan", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: "Show detailed view" }));
   expect(screen.getByRole("region", { name: "Details for Ramanujan Bhavan" }).textContent).toContain("OpenStreetMap place");
   expect(screen.getByRole("link", { name: "View mapped feature" }).href).toBe("https://www.openstreetmap.org/way/1324023950");
   fireEvent.click(screen.getByRole("button", { name: "Close building details" }));
-  fireEvent.change(screen.getByRole("textbox", { name: "Search on map" }), { target: { value: "Cotton" } });
+  fireEvent.change(screen.getByRole("textbox", { name: "Search on map" }), { target: { value: "Newton Bhavan" } });
   fireEvent.keyDown(screen.getByRole("textbox", { name: "Search on map" }), { key: "Enter" });
-  expect(screen.getByRole("region", { name: "Details for Cotton Bhavan" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Show detailed view" }));
+  expect(screen.getByRole("region", { name: "Details for Newton Bhavan" })).toBeTruthy();
 });
 
 test("layout supports keyboard selection, hiding geometry, and browsing all mapped places", () => {
   mount();
-  fireEvent.keyDown(screen.getByRole("button", { name: "Show H block", exact: true }), { key: "Enter" });
-  expect(screen.getByRole("region", { name: "Details for H block" })).toBeTruthy();
+  fireEvent.keyDown(screen.getByRole("button", { name: "Show Ramanujan Bhavan", exact: true }), { key: "Enter" });
+  fireEvent.click(screen.getByRole("button", { name: "Show detailed view" }));
+  expect(screen.getByRole("region", { name: "Details for Ramanujan Bhavan" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Close building details" }));
   fireEvent.click(screen.getByRole("button", { name: "Mapped layout", exact: true }));
   expect(document.querySelector(".osm-feature")).toBeNull();
@@ -205,12 +231,14 @@ test("search resolves duplicate names to the published outline and preserves roo
   fireEvent.change(screen.getByRole("textbox", { name: "Search on map" }), { target: { value: "Ramanujan Bhavan" } });
   expect(document.querySelectorAll(".map-search-result")).toHaveLength(1);
   fireEvent.keyDown(screen.getByRole("textbox", { name: "Search on map" }), { key: "Enter" });
+  fireEvent.click(screen.getByRole("button", { name: "Show detailed view" }));
   expect(screen.getByRole("region", { name: "Details for Ramanujan Bhavan" }).textContent).toContain("Synthetic department");
   expect(screen.getByText("Map position from the published OpenStreetMap outline.", { exact: false })).toBeTruthy();
   const coordinates = L.Map.prototype.flyTo.mock.calls.at(-1)[0];
   expect(coordinates).not.toEqual([17.0898, 82.067]);
   fireEvent.click(screen.getByRole("button", { name: "Close building details" }));
   fireEvent.click(screen.getByRole("button", { name: "Show Ramanujan Bhavan", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: "Show detailed view" }));
   expect(screen.getByRole("region", { name: "Details for Ramanujan Bhavan" }).textContent).toContain("Synthetic department");
 });
 
@@ -251,7 +279,7 @@ test("navigation draws the road graph, supports different starts and optional no
   expect(document.querySelector(".campus-route-line")).toBeNull();
 });
 
-test("DOTT map dot opens its six-floor indoor explorer", () => {
+test("DOTT map dot offers navigation and its six-floor indoor explorer", () => {
   render(<MemoryRouter initialEntries={["/map"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
     <Routes>
       <Route path="/map" element={<CampusMap />} />
@@ -259,7 +287,179 @@ test("DOTT map dot opens its six-floor indoor explorer", () => {
     </Routes>
   </MemoryRouter>);
   fireEvent.click(screen.getByRole("button", { name: "Show DOTT", exact: true }));
+  expect(screen.getByRole("region", { name: "Options for DOTT" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "View Level 5" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Navigate", exact: true })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Show detailed view" }));
   expect(screen.getByRole("heading", { name: "DOTT" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "View Level 5" }));
   expect(screen.getByRole("button", { name: "Hall 5.1" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("link", { name: "Walking directions to DOTT" }));
+  expect(screen.getByLabelText("Walking route summary")).toBeTruthy();
+  fireEvent.click(screen.getByRole("link", { name: "Open indoor directions for DOTT" }));
+  fireEvent.click(screen.getByRole("button", { name: "View Level 2" }));
+  fireEvent.click(screen.getByRole("button", { name: "Hall 2.1" }));
+  fireEvent.click(screen.getByRole("button", { name: "Start navigation" }));
+  expect(screen.getByLabelText("Indoor directions")).toBeTruthy();
+});
+
+test("preview Navigate draws a walking route for directory places", () => {
+  render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><CampusMap mode="dashboard" /></MemoryRouter>);
+  fireEvent.click(screen.getByRole("button", { name: "Show Synthetic North Block" }));
+  fireEvent.click(screen.getByRole("button", { name: "Navigate", exact: true }));
+  expect(screen.getByLabelText("Walking route summary")).toBeTruthy();
+  expect(document.querySelector(".campus-route-line")).toBeTruthy();
+});
+
+test("Cotton Bhavan opens from campus search and routes between wings and floors", () => {
+  render(<MemoryRouter initialEntries={["/map"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <Routes><Route path="/map" element={<CampusMap />} />
+      <Route path="/map/indoor/:buildingId" element={<Buildings />} /></Routes>
+  </MemoryRouter>);
+  fireEvent.change(screen.getByLabelText("Search on map"), { target: { value: "Cotton Bhavan" } });
+  fireEvent.keyDown(screen.getByLabelText("Search on map"), { key: "Enter" });
+  expect(screen.getByRole("region", { name: "Options for Cotton Bhavan" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Navigate", exact: true }));
+  expect(screen.getByLabelText("Walking route summary")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Close directions" }));
+  fireEvent.change(screen.getByLabelText("Search on map"), { target: { value: "Cotton Bhavan" } });
+  fireEvent.keyDown(screen.getByLabelText("Search on map"), { key: "Enter" });
+  fireEvent.click(screen.getByRole("button", { name: "Show detailed view" }));
+  expect(screen.getByRole("button", { name: "Accounts" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Show Level 2 on building" }));
+  fireEvent.click(screen.getByRole("button", { name: "Room 208" }));
+  fireEvent.click(screen.getByRole("button", { name: "Start navigation" }));
+  expect(screen.getByText("Take the left staircase up to level 2.")).toBeTruthy();
+  expect(screen.getByLabelText("Indoor directions").textContent).toContain("opposite wing");
+  expect(document.querySelectorAll(".indoor-route-segment")).toHaveLength(5);
+  fireEvent.click(screen.getByRole("button", { name: "Show Level 3 on building" }));
+  expect(screen.getByRole("button", { name: "View Level 3" }).getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByRole("button", { name: "Room 301" })).toBeTruthy();
+  fireEvent.change(screen.getByRole("textbox", { name: "Search rooms and facilities" }), { target: { value: "308" } });
+  fireEvent.click(screen.getByRole("button", { name: /Room 308.*Level 3/ }));
+  fireEvent.change(screen.getByLabelText("Starting floor"), { target: { value: "2" } });
+  fireEvent.click(screen.getByRole("button", { name: "Start navigation" }));
+  expect(screen.getByText("Take the left staircase up to level 3.")).toBeTruthy();
+  expect(document.querySelectorAll(".indoor-route-segment")).toHaveLength(5);
+  fireEvent.click(screen.getByRole("link", { name: "Walking directions to Cotton Bhavan" }));
+  expect(screen.getByLabelText("Walking route summary")).toBeTruthy();
+});
+
+test("Visveswaraya Bhavan opens by its supplied spelling and navigates on all four mapped floors", () => {
+  render(<MemoryRouter initialEntries={["/map"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <Routes><Route path="/map" element={<CampusMap />} />
+      <Route path="/map/indoor/:buildingId" element={<Buildings />} /></Routes>
+  </MemoryRouter>);
+  fireEvent.change(screen.getByLabelText("Search on map"), { target: { value: "Visveswaraya Bhavan" } });
+  fireEvent.keyDown(screen.getByLabelText("Search on map"), { key: "Enter" });
+  fireEvent.click(screen.getByRole("button", { name: "Show detailed view" }));
+  expect(screen.getByRole("heading", { name: "Visveswaraya Bhavan" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Lab 2" }));
+  fireEvent.click(screen.getByRole("button", { name: "Start navigation" }));
+  expect(screen.getByText("Start at the main gate on ground floor.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Show Level 1 on building" }));
+  fireEvent.click(screen.getByRole("button", { name: "Lab 109" }));
+  fireEvent.change(screen.getByLabelText("Start at"), { target: { value: "101" } });
+  fireEvent.click(screen.getByRole("button", { name: "Start navigation" }));
+  expect(screen.getByText("Start at the room 101 on level 1.")).toBeTruthy();
+  expect(document.querySelector(".indoor-route")).toBeTruthy();
+  for (const level of [2, 3]) {
+    fireEvent.click(screen.getByRole("button", { name: `Show Level ${level} on building` }));
+    expect(screen.getByRole("button", { name: `View Level ${level}` }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: `Room ${level}11` })).toBeTruthy();
+    const search = screen.getByRole("textbox", { name: "Search rooms and facilities" });
+    fireEvent.change(search, { target: { value: `Lab ${level}09` } });
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(`Lab ${level}09.*Level ${level}`) }));
+    fireEvent.change(screen.getByLabelText("Start at"), { target: { value: `${level}01` } });
+    fireEvent.click(screen.getByRole("button", { name: "Start navigation" }));
+    expect(screen.getByText(`Start at the room ${level}01 on level ${level}.`)).toBeTruthy();
+    expect(document.querySelector(".indoor-route")).toBeTruthy();
+  }
+  fireEvent.click(screen.getByRole("link", { name: "Walking directions to Visveswaraya Bhavan" }));
+  expect(screen.getByLabelText("Walking route summary")).toBeTruthy();
+});
+
+test.each([
+  ["Bhaskara Bhavan", "Bhaskara Bhavan", "Main gate"],
+  ["Bill Gates Bhavan", "Bill Gates Bhavan", "AZIVIKA Cabin"],
+  ["K.L. Rao Bhavan", "KL Rao Bhavan", "Seminar Hall"],
+  ["Ratan Tata Bhavan", "Ratan Tata Bhavan", "Examination Center"],
+])("%s opens its courtyard indoor map from a campus directory search", (directoryName, name, groundRoom) => {
+  mockState.data.pois.push({ _id: "academic-block", type: "block", name: directoryName });
+  render(<MemoryRouter initialEntries={["/map"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <Routes><Route path="/map" element={<CampusMap />} />
+      <Route path="/map/indoor/:buildingId" element={<Buildings />} /></Routes>
+  </MemoryRouter>);
+  fireEvent.change(screen.getByLabelText("Search on map"), { target: { value: directoryName } });
+  fireEvent.keyDown(screen.getByLabelText("Search on map"), { key: "Enter" });
+  fireEvent.click(screen.getByRole("button", { name: "Show detailed view" }));
+  expect(screen.getByRole("heading", { name })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Pro VC Cabin" })).toBeNull();
+  expect(screen.getByRole("button", { name: groundRoom })).toBeTruthy();
+  if (name === "Bhaskara Bhavan") {
+    expect(screen.queryByRole("button", { name: "Seminar Hall" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Right gate" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Left gate" })).toBeTruthy();
+  }
+  if (name === "Ratan Tata Bhavan") {
+    expect(screen.getByRole("button", { name: "Seminar Hall" })).toBeTruthy();
+    fireEvent.change(screen.getByRole("textbox", { name: "Search rooms and facilities" }), { target: { value: "Library" } });
+    fireEvent.click(screen.getByRole("button", { name: /Library · right wing.*Level 1/ }));
+    expect(screen.getByRole("button", { name: "View Level 1" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByRole("button", { name: "Room 101" })).toBeNull();
+  }
+  fireEvent.click(screen.getByRole("button", { name: "Show Level 3 on building" }));
+  fireEvent.click(screen.getByRole("button", { name: "Room 301" }));
+  fireEvent.click(screen.getByRole("button", { name: "Start navigation" }));
+  expect(screen.getByLabelText("Indoor directions")).toBeTruthy();
+});
+
+test.each(["F", "G", "H"])("hostel %s opens from campus search and routes from the ground gate to level four", letter => {
+  render(<MemoryRouter initialEntries={["/map"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <Routes><Route path="/map" element={<CampusMap />} />
+      <Route path="/map/indoor/:buildingId" element={<Buildings />} /></Routes>
+  </MemoryRouter>);
+  fireEvent.change(screen.getByLabelText("Search on map"), { target: { value: `Hostel ${letter} Block` } });
+  fireEvent.keyDown(screen.getByLabelText("Search on map"), { key: "Enter" });
+  fireEvent.click(screen.getByRole("button", { name: "Show detailed view" }));
+  expect(screen.getByRole("heading", { name: `${letter} Block` })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Shuttle court" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Room 001" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Show Level 4 on building" }));
+  fireEvent.click(screen.getByRole("button", { name: "Room 414" }));
+  fireEvent.click(screen.getByRole("button", { name: "Start navigation" }));
+  expect(screen.getByText("Take the staircase up to level 4.")).toBeTruthy();
+  expect(screen.getByText("Follow the corridor to the staircase.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /View starting floor/ }));
+  expect(screen.getByRole("button", { name: "View Ground floor" }).getAttribute("aria-pressed")).toBe("true");
+  expect(document.querySelector(".indoor-route-line, .indoor-route-segment")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "View destination floor" }));
+  expect(screen.getByRole("button", { name: "Room 414" }).getAttribute("aria-pressed")).toBe("true");
+  fireEvent.click(screen.getByRole("link", { name: `Walking directions to ${letter} Block` }));
+  expect(screen.getByLabelText("Walking route summary")).toBeTruthy();
+});
+
+test("Navigate automatically locates the user and replaces the temporary gate route, while manual starts remain selected", () => {
+  let success, failure;
+  const watchPosition = jest.fn((ok, fail) => { success = ok; failure = fail; return 7; });
+  Object.defineProperty(navigator, "geolocation", { configurable: true, value: { watchPosition, clearWatch: jest.fn() } });
+  const polylines = jest.spyOn(L, "polyline");
+  mount();
+  fireEvent.change(screen.getByLabelText("Search on map"), { target: { value: "Ball Canteen" } });
+  fireEvent.keyDown(screen.getByLabelText("Search on map"), { key: "Enter" });
+  fireEvent.click(screen.getByRole("button", { name: "Navigate", exact: true }));
+  expect(watchPosition).toHaveBeenCalledTimes(1);
+  expect(screen.getByText(/Showing a route from the main gate in the meantime/)).toBeTruthy();
+  const gateRoute = polylines.mock.calls.filter(([, options]) => options?.className === "campus-route-line").at(-1)[0];
+  act(() => success({ timestamp: Date.now(), coords: { latitude: 17.09, longitude: 82.067, accuracy: 12 } }));
+  expect(screen.queryByText(/Showing a route from the main gate/)).toBeNull();
+  expect(document.querySelector(".campus-user-location")).toBeTruthy();
+  const gpsRoute = polylines.mock.calls.filter(([, options]) => options?.className === "campus-route-line").at(-1)[0];
+  expect(gpsRoute[0]).not.toEqual(gateRoute[0]);
+  fireEvent.change(screen.getByLabelText("Starting point"), { target: { value: "gate" } });
+  act(() => success({ timestamp: Date.now(), coords: { latitude: 17.091, longitude: 82.068, accuracy: 10 } }));
+  expect(screen.getByLabelText("Starting point").value).toBe("gate");
+  act(() => failure({ code: 1 }));
+  expect(document.querySelector(".campus-user-location")).toBeNull();
+  expect(screen.getByLabelText("Walking route summary")).toBeTruthy();
 });

@@ -1,10 +1,11 @@
-﻿import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   BedDouble, CalendarCheck, CheckCircle2, Clock, ExternalLink,
-  MapPin, Phone, Search, Users,
+  MapPin, Phone, Search, Users, Navigation,
 } from "lucide-react";
 import { api } from "../api/client.js";
+import { indoorBuildings } from "../data/indoorBuildings.js";
 import { useAuth } from "../app/providers/AuthContext.jsx";
 import { useToast } from "../app/providers/ToastContext.jsx";
 import { useUniverse } from "../lib/useUniverse.js";
@@ -186,6 +187,16 @@ export default function Hostels() {
       {/* 1. Hostels (Original native layout + Facilities card) */}
       {tab === "blocks" && (
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          <section aria-label="Hostel indoor maps" className="grid grid-auto">
+            {indoorBuildings.filter(building => building.type === "hostel").map(building => <div className="rich-card" key={building.id}>
+              <div className="rc-head"><div className="rc-avatar">🏠</div><div><h3>{building.name}</h3><div className="rc-sub">Ground + {building.floors.length - 1} floors</div></div></div>
+              <div className="rc-foot">
+                <Link className="btn btn-primary" to={`/map/indoor/${building.id}`}>Indoor map</Link>
+                <Link className="btn btn-soft" to={`/map?route=${encodeURIComponent("osm:" + building.mapPlaceIds[0])}`}><Navigation size={14} /> Directions</Link>
+              </div>
+            </div>)}
+          </section>
+
           {universeLoading ? (
             <SkeletonGrid count={3} height={190} />
           ) : hostels.length === 0 ? (
