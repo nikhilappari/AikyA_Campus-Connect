@@ -116,6 +116,47 @@ function visveswarayaFloor(level) {
     layout: "courtyard", rooms };
 }
 
+function hostelFloor(level) {
+  const numbered = (index, x, y, width, height, side) => {
+    const number = String(level * 100 + index).padStart(3, "0");
+    return courtyardRoom(number, `Room ${number}`, "hall", x, y, width, height, side);
+  };
+  const r = courtyardRoom;
+  const rooms = [
+    numbered(level ? 7 : 8, 20, 30, 160, 80, "left"),
+    numbered(level ? 8 : 9, 180, 30, 220, 58, "top"),
+    numbered(level ? 9 : 10, 400, 30, 210, 58, "top"),
+    numbered(level ? 10 : 11, 610, 30, 210, 58, "top"),
+    numbered(level ? 11 : 12, 820, 30, 160, 110, "right"),
+    numbered(level ? 6 : 7, 20, 110, 160, 110, "left"),
+    numbered(level ? 5 : 6, 20, 220, 160, 110, "left"),
+    numbered(level ? 4 : 5, 20, 330, 160, 90, "left"),
+    numbered(level ? 3 : 4, 180, 352, 220, 68, "bottom"),
+    numbered(level ? 2 : 3, 400, 352, level ? 210 : 140, 68, "bottom"),
+    ...(level ? [
+      numbered(1, 610, 352, 210, 68, "bottom"),
+      numbered(12, 820, 140, 160, 105, "right"),
+      numbered(13, 820, 245, 160, 85, "right"),
+      numbered(14, 820, 330, 160, 90, "right"),
+    ] : [
+      numbered(2, 540, 352, 140, 68, "bottom"),
+      numbered(1, 680, 352, 140, 68, "bottom"),
+      { ...r("main-gate", "Gate / empty area", "gate", 820, 140, 160, 135, "right"),
+        door: [980, 207.5], doorSide: "right" },
+      r("office", "Office", "staff", 820, 275, 160, 145, "right"),
+      { ...r("shuttle-court", "Shuttle court", "court", 340, 132, 400, 176, "bottom"),
+        door: [540, 308], doorSide: "bottom" },
+    ]),
+    room("stairs", "Staircase", "stairs", 260, 65, {
+      y: 132, height: 176, door: [260, 220], passage: [220, 220],
+      corridorSide: "left", doorSide: "left",
+    }),
+  ];
+  return { level, label: level ? `L${level}` : "G", name: level ? `Level ${level}` : "Ground floor",
+    description: level ? `Rooms ${level}01–${level}14` : "Rooms 001–012, shuttle court & office",
+    layout: "courtyard", courtyardLabel: level ? "OPEN COURTYARD" : "", rooms };
+}
+
 export const indoorBuildings = [{
   id: "dott",
   name: "DOTT",
@@ -153,7 +194,23 @@ export const indoorBuildings = [{
   mapPlaceIds: ["way/1324023948"],
   campus: "Aditya · Surampalem",
   floors: [0, 1, 2, 3].map(visveswarayaFloor),
-}];
+}, ...[
+  ["A", "way/1324023955"],
+  ["B", "way/1324023954"],
+  ["C", "way/1324023956"],
+  ["D", "way/1324023953"],
+  ["E", "way/1324023952"],
+  ["F", "way/1324023957"],
+  ["G", "relation/23053827"],
+  ["H", "relation/23053826"],
+].map(([letter, mapId]) => ({
+  id: `hostel-${letter.toLowerCase()}`,
+  name: `${letter} Block`,
+  type: "hostel",
+  mapPlaceIds: [mapId],
+  campus: "Aditya · Surampalem",
+  floors: [0, 1, 2, 3, 4].map(hostelFloor),
+}))];
 
 export const PLAN_WIDTH = 1000;
 export const PLAN_HEIGHT = 440;

@@ -17,9 +17,9 @@ function Storey({ floor, selected, onSelect }) {
 export default function VisveswarayaModel({ building, level, onSelect }) {
   const [angle, setAngle] = useState(-18);
   return <div className="building-model-wrap">
-    <div className="vis-model-stage" aria-label="Visveswaraya Bhavan architectural model">
-      <div className="vis-model-scene" style={{ "--turn": `${angle}deg` }}>
-        <div className="vis-model-ground"><span /><i /><i /><i /><i /></div>
+    <div className="vis-model-stage" aria-label={`${building.name} architectural model`}>
+      <div className="vis-model-scene" style={{ "--turn": `${angle}deg`, "--storeys": building.floors.length }}>
+        <div className={`vis-model-ground${building.type === "hostel" ? " hostel-model-ground" : ""}`}><span /><i /><i /><i /><i /></div>
         {building.floors.map(floor => <Storey key={floor.level}
           floor={floor} selected={level} onSelect={onSelect} />)}
         <div className="vis-roof" aria-hidden="true">

@@ -8,7 +8,7 @@ import { useGeolocation } from "../../lib/useGeolocation.js";
 export default function DirectionsPanel({ target, origin: originProp, onLocate, onClose, route,
   startId = "gate", startPlaces = [], onStartChange, routeOrigin,
   avoidSteps = false, onAvoidStepsChange, showNodes = false, onToggleNodes,
-  onFitRoute, onRequestLocation, locating, locationError, onMinimize }) {
+  onFitRoute, onRequestLocation, locating, locationError, onMinimize, usingGateFallback = false }) {
   const [accessible, setAccessible] = useState(false);
   const geo = useGeolocation();
   useEffect(() => { if (geo.location || geo.error) onLocate?.(geo.location); }, [geo.location, geo.error, onLocate]);
@@ -33,7 +33,7 @@ export default function DirectionsPanel({ target, origin: originProp, onLocate, 
     <div className="map-detail-body">
       <div className="campus-route-endpoints">
         <div><span className="route-letter">A</span><label>Starting point{onStartChange ? <select aria-label="Starting point" value={startId} onChange={e => onStartChange(e.target.value)}>
-          <option value="gate">Main gate reference</option><option value="gps">Your location</option>
+          <option value="gate">Main gate reference</option><option value="gps">Your location (automatic)</option>
           <optgroup label="Mapped campus places">{startPlaces.map(place => <option key={place._id} value={String(place._id)}>{place.name}</option>)}</optgroup>
         </select> : <strong>{start?.name || "Main gate reference"}</strong>}</label></div>
         <div><span className="route-letter destination">B</span><div><small>Destination</small><strong>{target.name}</strong></div></div>
@@ -41,6 +41,7 @@ export default function DirectionsPanel({ target, origin: originProp, onLocate, 
       <button className="btn btn-soft" onClick={onRequestLocation || geo.locate} disabled={locating ?? geo.locating}><LocateFixed size={14} /> {(locating ?? geo.locating) ? "Locating…" : "Use my location"}</button>
       {(locationError || geo.error) && <p role="alert">{locationError || geo.error}</p>}
       {origin && <p className="muted" role="status">GPS accuracy: {origin.accuracy == null ? "unknown" : `±${Math.round(origin.accuracy)} m`}{origin.accuracy > 50 ? ". Low precision; not suitable for room-level positioning." : ". Outdoor estimate only."}</p>}
+      {usingGateFallback && <p className="muted" role="status">{locating ? "Detecting your location. Showing a route from the main gate in the meantime." : "Your location is unavailable. Showing a route from the main gate until GPS is available."}</p>}
       {startId === "gate" && <p className="muted">Starting from the existing main-gate reference; its exact position is unverified.</p>}
       <div className="campus-route-options">
         {onAvoidStepsChange && <label><input type="checkbox" checked={avoidSteps} onChange={e => onAvoidStepsChange(e.target.checked)} /> Avoid mapped steps</label>}

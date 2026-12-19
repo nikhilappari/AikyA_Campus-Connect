@@ -1,7 +1,8 @@
-import { useNavigate } from "react-router-dom";
-import { MapPin, Phone, Users } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { MapPin, Phone, Users, Navigation } from "lucide-react";
+import { indoorBuildings } from "../data/indoorBuildings.js";
 import { useUniverse } from "../lib/useUniverse.js";
-import { PageHeader, EmptyState, SkeletonGrid } from "../components/common/ui.jsx";
+import { PageHeader, SkeletonGrid } from "../components/common/ui.jsx";
 
 export default function Hostels() {
   const { data, loading } = useUniverse(["pois"]);
@@ -16,11 +17,19 @@ export default function Hostels() {
         sub="Residential blocks and campus locations. Contact and occupancy details are private."
       />
 
+      <section aria-label="Hostel indoor maps" className="grid grid-auto" style={{ marginBottom: 24 }}>
+        {indoorBuildings.filter(building => building.type === "hostel").map(building => <div className="rich-card" key={building.id}>
+          <div className="rc-head"><div className="rc-avatar">🏠</div><div><h3>{building.name}</h3><div className="rc-sub">Ground + {building.floors.length - 1} floors</div></div></div>
+          <div className="rc-foot">
+            <Link className="btn btn-primary" to={`/map/indoor/${building.id}`}>Indoor map</Link>
+            <Link className="btn btn-soft" to={`/map?route=${encodeURIComponent("osm:" + building.mapPlaceIds[0])}`}><Navigation size={14} /> Directions</Link>
+          </div>
+        </div>)}
+      </section>
+
       {loading ? (
         <SkeletonGrid count={3} height={190} />
-      ) : hostels.length === 0 ? (
-        <EmptyState icon="🏠" title="No hostels listed" subtitle="Hostel data will appear here once added." />
-      ) : (
+      ) : hostels.length > 0 && (
         <div className="grid grid-auto">
           {hostels.map((h) => {
             const occupancy = h.totalRooms ? ((h.totalRooms - h.vacantRooms) / h.totalRooms) * 100 : 0;

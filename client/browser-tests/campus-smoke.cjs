@@ -56,7 +56,7 @@ async function run() {
     const search = page.getByRole("textbox", { name: "Search on map" });
     await search.fill("DOTT");
     await search.press("Enter");
-    await page.getByRole("link", { name: "Walking directions to DOTT" }).click();
+    await page.getByRole("region", { name: "Options for DOTT" }).getByRole("button", { name: "Navigate", exact: true }).click();
     await page.getByLabel("Walking route summary").waitFor();
     await page.getByRole("link", { name: "Open indoor directions for DOTT" }).click();
     await page.getByRole("button", { name: "View Level 2" }).click();
@@ -66,6 +66,7 @@ async function run() {
     await page.getByRole("link", { name: "Campus map", exact: true }).click();
     await search.fill("Cotton Bhavan");
     await search.press("Enter");
+    await page.getByRole("button", { name: "Show detailed view" }).click();
     await page.getByRole("button", { name: "Courtyard photo" }).click();
     await page.getByRole("img", { name: /Cotton Bhavan’s white balcony wings/ }).waitFor();
     await page.getByRole("button", { name: "Building model" }).click();
@@ -80,6 +81,7 @@ async function run() {
     await page.getByRole("button", { name: "Close directions" }).click();
     await search.fill("Visveswaraya Bhavan");
     await search.press("Enter");
+    await page.getByRole("button", { name: "Show detailed view" }).click();
     await page.getByRole("button", { name: "Lab 2", exact: true }).click();
     await page.getByRole("button", { name: "Start navigation" }).click();
     await page.getByLabel("Indoor directions").getByText("Start at the main gate on ground floor.").waitFor();
@@ -92,6 +94,22 @@ async function run() {
     await fs.mkdir(screenshots, { recursive: true });
     await page.screenshot({ path: path.join(screenshots, "visveswaraya-model.png"), fullPage: true });
     await page.getByRole("link", { name: "Walking directions to Visveswaraya Bhavan" }).click();
+    await page.getByLabel("Walking route summary").waitFor();
+    await page.getByRole("button", { name: "Close directions" }).click();
+    await search.fill("Hostel A Block");
+    await search.press("Enter");
+    await page.getByRole("button", { name: "Show detailed view" }).click();
+    await page.getByRole("button", { name: "Show Level 4 on building" }).click();
+    await page.getByRole("button", { name: "Room 414" }).click();
+    await page.getByRole("button", { name: "Start navigation" }).click();
+    await page.getByLabel("Indoor directions").getByText("Take the staircase up to level 4.").waitFor();
+    await page.getByRole("button", { name: "View starting floor" }).click();
+    await page.getByRole("button", { name: "Shuttle court" }).waitFor();
+    await page.screenshot({ path: path.join(screenshots, "hostel-ground-route.png"), fullPage: true });
+    await page.getByRole("button", { name: "View destination floor" }).click();
+    await page.getByRole("button", { name: "Room 414" }).waitFor();
+    await page.screenshot({ path: path.join(screenshots, "hostel-level-4-route.png"), fullPage: true });
+    await page.getByRole("link", { name: "Walking directions to A Block" }).click();
     await page.getByLabel("Walking route summary").waitFor();
     await page.getByRole("button", { name: "Close directions" }).click();
     mapMode = "updated";
@@ -141,6 +159,7 @@ async function run() {
     await page.getByRole("button", { name: "Show Ramanujan Bhavan", exact: true }).waitFor();
     await page.getByRole("textbox", { name: "Search on map" }).fill("Ramanujan");
     await page.locator(".map-search-result").first().click();
+    await page.getByRole("button", { name: "Show detailed view" }).click();
     await page.getByRole("region", { name: "Details for Ramanujan Bhavan" }).waitFor();
     await page.getByRole("link", { name: "View mapped feature" }).waitFor();
     await page.getByRole("button", { name: "Close building details" }).click();
@@ -151,6 +170,7 @@ async function run() {
     assert.equal(await page.locator(".leaflet-marker-icon").count(), 0);
     await page.getByRole("textbox", { name: "Search on map" }).fill("Synthetic North Block");
     await page.locator(".map-search-result").first().click();
+    await page.getByRole("button", { name: "Show detailed view" }).click();
     await page.getByRole("region", { name: "Details for Synthetic North Block" }).waitFor();
     await page.getByRole("button", { name: "4th", exact: true }).click();
     await page.getByText("Synthetic recorded lab", { exact: true }).waitFor();
@@ -172,12 +192,16 @@ async function run() {
     await page.waitForTimeout(350);
     await page.screenshot({ path: path.join(screenshots, "campus-map-desktop.png") });
     await page.setViewportSize({ width: 390, height: 844 });
+    await context.grantPermissions(["geolocation"], { origin });
+    await context.setGeolocation({ latitude: 17.0894, longitude: 82.0668, accuracy: 150 });
     await page.getByRole("textbox", { name: "Search on map" }).fill("Synthetic North");
     await page.locator(".map-search-result").first().click();
     await page.getByRole("button", { name: "Navigate", exact: true }).click();
     await page.getByRole("region", { name: "Directions to Synthetic North Block" }).waitFor();
     await page.getByRole("heading", { name: "Your walking route", exact: true }).waitFor();
-    await page.waitForFunction(() => (document.querySelector(".campus-route-line")?.getAttribute("d")?.match(/L/g) || []).length > 2);
+    await page.getByLabel("Walking route summary").getByText("31 m", { exact: true }).waitFor();
+    await page.locator(".campus-user-location").waitFor();
+    await page.locator(".campus-route-line").waitFor();
     await page.getByRole("checkbox", { name: "Show path nodes" }).check();
     assert.ok(await page.locator(".campus-network-node").count() > 100);
     await page.getByRole("checkbox", { name: "Show path nodes" }).uncheck();
@@ -187,9 +211,8 @@ async function run() {
     await page.getByRole("button", { name: "Show directions" }).click();
     await page.getByRole("button", { name: "Accessibility information" }).click();
     await page.getByText(/No verified ramp, lift/).waitFor();
-    await context.grantPermissions(["geolocation"], { origin });
-    await context.setGeolocation({ latitude: 17.0894, longitude: 82.0668, accuracy: 150 });
-    await page.getByRole("button", { name: "Use my location" }).click();
+    // Navigation itself should have obtained a location, without a second click.
+    await page.locator(".campus-user-location").waitFor();
     await page.getByRole("region", { name: "Directions to Synthetic North Block" }).getByText(/±150 m/).waitFor();
     await page.getByRole("button", { name: "Close directions" }).click();
     await page.getByRole("button", { name: "My location", exact: true }).click();
@@ -211,6 +234,7 @@ async function run() {
     await page.getByText("Synthetic Lecturer", { exact: true }).waitFor();
     await page.getByRole("button", { name: "View building on map" }).click();
     assert.ok(page.url().includes("poi="));
+    await page.getByRole("button", { name: "Show detailed view" }).click();
     await page.getByRole("region", { name: "Details for Synthetic North Block" }).waitFor();
     let failEvents = true;
     await page.route("**/api/events?*", (route) => failEvents ? route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "Synthetic temporary outage" }) }) : route.continue());

@@ -198,9 +198,16 @@
 .vis-facade.is-selected { background: #b8e5d8; border-color: #008779; }
 .vis-floor-label { position: absolute; top: 7%; left: 44%; min-width: 12%; background: #fff; color: #26443c; border-radius: .7cqw; font-size: 3.4cqw; font-weight: 800; line-height: 1.1; }
 .vis-facade.is-selected .vis-floor-label { background: #008779; color: white; }
-.vis-roof { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(calc(4 * var(--storey-height))); pointer-events: none; }
+.vis-roof { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(calc(var(--storeys) * var(--storey-height))); pointer-events: none; }
 .vis-roof-wing { position: absolute; background: #d7d9d0; border: .75cqw solid #f6f5ed; box-shadow: inset 0 0 0 .4cqw #bdc8bf; }
 .roof-front, .roof-back { left: 0; right: 0; height: 22%; }.roof-front { bottom: 0; }.roof-back { top: 0; }
 .roof-left, .roof-right { top: 22%; bottom: 22%; width: 23%; }.roof-left { left: 0; }.roof-right { right: 0; }
 .vis-roof-wing span { position: absolute; inset: 12% 7%; background: repeating-linear-gradient(90deg, transparent 0 8%, #b7c4ce 8% 9%), repeating-linear-gradient(0deg, #244f70 0 22%, #97adbc 22% 25%); border: .5cqw solid #7a929e; }
 @media (prefers-reduced-motion: reduce) { .vis-model-scene { transition: none; } }
+
+.hostel-model-ground span { inset: 28% 29%; background: repeating-linear-gradient(90deg, transparent 0 48%, #eff6df 48% 50%, transparent 50% 100%), #7eaf91; border: 1cqw solid #f0eee1; border-radius: 0; }
+.hostel-model-ground i { display: none; }
+.hostel-courtyard { background: var(--indoor-wash); color: var(--indoor-muted); border-color: var(--indoor-border); }
+.hostel-courtyard span { padding-left: 14%; }
+.courtyard-plan .room-court { background: #d9ede0; color: #306647; border: 2px solid #7ba991; background-image: linear-gradient(90deg, transparent 49%, #fff 49% 51%, transparent 51%), linear-gradient(0deg, transparent 49%, #fff 49% 51%, transparent 51%); }
+.dark .courtyard-plan .room-court { background-color: #366456; color: #e7f6ec; }

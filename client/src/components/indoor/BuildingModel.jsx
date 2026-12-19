@@ -15,7 +15,7 @@ function Facade({ floor, active, onSelect, side = false }) {
 
 export default function BuildingModel({ building, level, onSelect }) {
   const [angle, setAngle] = useState(-27);
-  if (building.id === "visveswaraya-bhavan") return <VisveswarayaModel building={building} level={level} onSelect={onSelect} />;
+  if (building.floors[0].layout === "courtyard") return <VisveswarayaModel building={building} level={level} onSelect={onSelect} />;
   if (building.id === "cotton-bhavan") return <CottonBhavanModel building={building} level={level} onSelect={onSelect} />;
   return <div className="building-model-wrap">
     <div className="building-stage" style={{ "--floors": building.floors.length }}>

@@ -1,5 +1,6 @@
 import layout from "../data/campus-osm.json";
 import catalog from "../data/campus-directory.json";
+import { indoorBuildings } from "../data/indoorBuildings.js";
 import { hasCoordinates, isVerified } from "./campusInfo.js";
 
 // Draw broad land areas first so they cannot obscure clickable buildings.
@@ -41,11 +42,12 @@ export function featureToPlace(feature) {
       : feature.geometry.type === "Polygon" ? feature.geometry.coordinates[0]
         : feature.geometry.coordinates.flatMap(polygon => polygon[0]);
   const lngs = points.map(p => p[0]), lats = points.map(p => p[1]);
-  const type = mappedCategory(tags);
+  const indoor = indoorBuildings.find(building => building.mapPlaceIds.includes(feature.id));
+  const type = indoor?.type || mappedCategory(tags);
   return {
     _id: `osm:${feature.id}`, osmId: feature.id, type,
     name: tags.name || tags["name:en"] || (type === "road" ? `Unnamed ${tags.highway === "path" || tags.highway === "footway" ? "path" : "road"}` : tags.building ? "Unnamed building" : "Unnamed mapped place"),
-    description: [feature.id === "way/1324023948" ? "Visveswaraya Bhavan" : "", tags["alt_name"], tags["name:en"], tags.highway, tags.amenity, tags.leisure, tags.sport].filter(Boolean).join(" · "),
+    description: [indoor?.name, indoor?.type === "hostel" ? `Hostel ${indoor.name} · ${indoor.name} hostel` : "", tags["alt_name"], tags["name:en"], tags.highway, tags.amenity, tags.leisure, tags.sport].filter(Boolean).join(" · "),
     latitude: (Math.min(...lats) + Math.max(...lats)) / 2,
     longitude: (Math.min(...lngs) + Math.max(...lngs)) / 2,
     osmTags: tags,
@@ -83,7 +85,7 @@ export function resolveMapPlaces(directory, mapped = mappedPlaces) {
     if (candidates.length === 1 && directoryCounts.get(key) === 1) {
       const match = candidates[0];
       used.add(match.osmId);
-      return { ...place, latitude: match.latitude, longitude: match.longitude,
+      return { ...place, ...(match.type === "hostel" ? { type: "hostel" } : {}), latitude: match.latitude, longitude: match.longitude,
         mappedOsmId: match.osmId, mapLocationSource: "OpenStreetMap",
         coordinateVerification: { status: "unverified", source: "OpenStreetMap" } };
     }

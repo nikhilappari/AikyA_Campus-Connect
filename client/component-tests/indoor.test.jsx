@@ -59,3 +59,25 @@ test("Visveswaraya courtyard routes take the shorter corridor and never cross th
     }
   }
 });
+
+test("all eight hostel blocks share five floors with distinct padded room numbers and usable staircase routes", () => {
+  const hostels = indoorBuildings.filter(building => building.type === "hostel");
+  expect(hostels.map(building => building.name)).toEqual(["A Block", "B Block", "C Block", "D Block", "E Block", "F Block", "G Block", "H Block"]);
+  for (const hostel of hostels) {
+    expect(hostel.floors.map(floor => floor.level)).toEqual([0, 1, 2, 3, 4]);
+    for (const floor of hostel.floors) {
+      const numbered = floor.rooms.filter(room => /^\d+$/.test(room.id));
+      expect(numbered.map(room => room.id).sort()).toEqual(
+        Array.from({ length: floor.level ? 14 : 12 }, (_, i) => String(floor.level * 100 + i + 1).padStart(3, "0"))
+      );
+      for (const destination of floor.rooms) {
+        const points = roomRoute(floor, destination, "stairs");
+        expect(points[0]).toEqual([260, 220]);
+        expect(points.at(-1)).toEqual(destination.door);
+        for (let i = 1; i < points.length; i++) {
+          expect(points[i][0] === points[i - 1][0] || points[i][1] === points[i - 1][1]).toBe(true);
+        }
+      }
+    }
+  }
+});
