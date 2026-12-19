@@ -25,7 +25,7 @@ export default function App() {
         <Route element={<AppShell />}>
           <Route index element={<Dashboard />} />
           <Route path="map" element={<CampusMapPage />} />
-          <Route path="map/indoor/dott" element={<Buildings />} />
+          <Route path="map/indoor/:buildingId" element={<Buildings />} />
           <Route path="buildings" element={<Navigate to="/map" replace />} />
           <Route path="faculty" element={<Faculty />} />
           <Route path="departments" element={<Departments />} />

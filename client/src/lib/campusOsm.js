@@ -45,7 +45,7 @@ export function featureToPlace(feature) {
   return {
     _id: `osm:${feature.id}`, osmId: feature.id, type,
     name: tags.name || tags["name:en"] || (type === "road" ? `Unnamed ${tags.highway === "path" || tags.highway === "footway" ? "path" : "road"}` : tags.building ? "Unnamed building" : "Unnamed mapped place"),
-    description: [tags["alt_name"], tags["name:en"], tags.highway, tags.amenity, tags.leisure, tags.sport].filter(Boolean).join(" · "),
+    description: [feature.id === "way/1324023948" ? "Visveswaraya Bhavan" : "", tags["alt_name"], tags["name:en"], tags.highway, tags.amenity, tags.leisure, tags.sport].filter(Boolean).join(" · "),
     latitude: (Math.min(...lats) + Math.max(...lats)) / 2,
     longitude: (Math.min(...lngs) + Math.max(...lngs)) / 2,
     osmTags: tags,

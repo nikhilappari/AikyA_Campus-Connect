@@ -1,3 +1,5 @@
+import VisveswarayaModel from "./VisveswarayaModel.jsx";
+import CottonBhavanModel from "./CottonBhavanModel.jsx";
 import { useState } from "react";
 import { RotateCcw, RotateCw } from "lucide-react";
 
@@ -13,6 +15,8 @@ function Facade({ floor, active, onSelect, side = false }) {
 
 export default function BuildingModel({ building, level, onSelect }) {
   const [angle, setAngle] = useState(-27);
+  if (building.id === "visveswaraya-bhavan") return <VisveswarayaModel building={building} level={level} onSelect={onSelect} />;
+  if (building.id === "cotton-bhavan") return <CottonBhavanModel building={building} level={level} onSelect={onSelect} />;
   return <div className="building-model-wrap">
     <div className="building-stage" style={{ "--floors": building.floors.length }}>
       <div className="model-ground" />

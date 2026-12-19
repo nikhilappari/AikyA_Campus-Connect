@@ -27,6 +27,95 @@ const hallFloor = (level) => floor(level, "Halls & facilities", [
   room(`hall-${level}-1`, `Hall ${level}.1`, "hall", 570, 410),
 ]);
 
+// The cross-corridor runs below the top row. Each wing has a passage
+// between its rooms and the open centre of the U.
+const crossCorridorY = 145;
+function wingRoom(id, name, type, side, y, height) {
+  const left = side === "left";
+  const middle = y + height / 2;
+  return room(id, name, type, left ? 20 : 820, 160, {
+    y, height, doorSide: left ? "right" : "left",
+    door: [left ? 180 : 820, middle], passage: [left ? 216 : 784, middle],
+  });
+}
+
+function cottonFloor(level) {
+  const numbered = index => `Room ${level * 100 + index}`;
+  const classroom = (index, side, y) =>
+    wingRoom(String(level * 100 + index), numbered(index), "hall", side, y, 86);
+  const rooms = level ? [
+    ...[3, 4, 5, 6].map((index, i) => room(String(level * 100 + index), numbered(index), "hall", 20 + i * 240, 240,
+      { height: 85, door: [140 + i * 240, 115] })),
+    classroom(2, "left", 248), classroom(1, "left", 334),
+    classroom(7, "right", 248), classroom(8, "right", 334),
+  ] : [
+    room("management", "Management", "staff", 20, 960, { height: 85, door: [500, 115] }),
+    wingRoom("accounts", "Accounts", "staff", "left", 248, 172),
+    wingRoom("fee", "Fee", "staff", "right", 248, 86),
+    wingRoom("office", "Office", "staff", "right", 334, 86),
+  ];
+  rooms.push(wingRoom("left-stairs", "Left staircase", "stairs", "left", 170, 78),
+    wingRoom("right-stairs", "Right staircase", "stairs", "right", 170, 78));
+  return { level, label: level ? `L${level}` : "G", name: level ? `Level ${level}` : "Ground floor",
+    description: level ? `Rooms ${level}01–${level}08` : "Management, Accounts, Fee & Office",
+    layout: "u-shaped", rooms };
+}
+
+// A continuous corridor surrounds the courtyard. Doorway approaches attach
+// to one of its four sides, so routes can travel around either end.
+const courtyard = { left: 220, right: 780, top: 110, bottom: 330 };
+
+function courtyardRoom(id, name, type, x, y, width, height, side) {
+  const horizontal = side === "top" || side === "bottom";
+  const along = horizontal
+    ? Math.max(courtyard.left, Math.min(courtyard.right, x + width / 2))
+    : Math.max(courtyard.top, Math.min(courtyard.bottom, y + height / 2));
+  const door = horizontal ? [along, side === "top" ? y + height : y]
+    : [side === "left" ? x + width : x, along];
+  const passage = horizontal ? [along, courtyard[side]] : [courtyard[side], along];
+  return room(id, name, type, x, width, {
+    y, height, door, passage, corridorSide: side,
+    doorSide: { top: "bottom", bottom: "top", left: "right", right: "left" }[side],
+  });
+}
+
+function visveswarayaFloor(level) {
+  const r = courtyardRoom;
+  const numbered = (index, name, x, y, width, height, side) => {
+    const number = String(level * 100 + index);
+    return r(number, `${name} ${number}`, "hall", x, y, width, height, side);
+  };
+  const rooms = level === 0 ? [
+    r("pro-vc", "Pro VC Cabin", "staff", 20, 30, 440, 58, "top"),
+    r("fee", "Fee", "staff", 460, 30, 360, 58, "top"),
+    r("seminar", "Seminar Hall", "hall", 20, 88, 160, 188, "left"),
+    r("lab-1", "Lab 1", "hall", 820, 30, 160, 160, "right"),
+    r("lab-2", "Lab 2", "hall", 820, 190, 160, 102, "right"),
+    r("left-gate", "Left gate", "gate", 20, 276, 160, 76, "left"),
+    r("right-gate", "Right gate", "gate", 820, 292, 160, 60, "right"),
+    r("boys", "Boys washroom", "restroom", 20, 352, 200, 68, "bottom"),
+    r("office", "Office", "staff", 220, 352, 170, 68, "bottom"),
+    r("main-gate", "Main gate", "gate", 390, 352, 190, 68, "bottom"),
+    r("transport", "Transport Dept", "staff", 580, 352, 400, 68, "bottom"),
+  ] : [
+    r("staff", "Staff room", "staff", 20, 30, 400, 58, "top"),
+    numbered(11, "Room", 420, 30, 200, 58, "top"),
+    numbered(10, "Room", 620, 30, 200, 58, "top"),
+    numbered(1, "Room", 20, 88, 160, 98, "left"),
+    numbered(2, "Room", 20, 186, 160, 104, "left"),
+    numbered(3, "Room", 20, 290, 160, 130, "left"),
+    numbered(4, "Room", 180, 352, 220, 68, "bottom"),
+    numbered(5, "Room", 400, 352, 210, 68, "bottom"),
+    numbered(6, "Room", 610, 352, 210, 68, "bottom"),
+    numbered(7, "Room", 820, 290, 160, 130, "right"),
+    numbered(8, "Lab", 820, 166, 160, 124, "right"),
+    numbered(9, "Lab", 820, 30, 160, 136, "right"),
+  ];
+  return { level, label: level ? `L${level}` : "G", name: level ? `Level ${level}` : "Ground floor",
+    description: level ? `Rooms ${level}01–${level}11, labs & staff room` : "Administration, labs & entrances",
+    layout: "courtyard", rooms };
+}
+
 export const indoorBuildings = [{
   id: "dott",
   name: "DOTT",
@@ -52,17 +141,63 @@ export const indoorBuildings = [{
     hallFloor(4),
     hallFloor(5),
   ],
+}, {
+  id: "cotton-bhavan",
+  name: "Cotton Bhavan",
+  mapPlaceIds: ["way/1434240681"],
+  campus: "Aditya · Surampalem",
+  floors: [0, 1, 2, 3].map(cottonFloor),
+}, {
+  id: "visveswaraya-bhavan",
+  name: "Visveswaraya Bhavan",
+  mapPlaceIds: ["way/1324023948"],
+  campus: "Aditya · Surampalem",
+  floors: [0, 1, 2, 3].map(visveswarayaFloor),
 }];
 
 export const PLAN_WIDTH = 1000;
 export const PLAN_HEIGHT = 440;
 export const CORRIDOR_Y = 373;
 
+function courtyardRoute(origin, destination) {
+  const { left, right, top, bottom } = courtyard;
+  const width = right - left, height = bottom - top;
+  const perimeter = 2 * (width + height);
+  const corners = [[left, top], [right, top], [right, bottom], [left, bottom]];
+  const cornerOffsets = [0, width, width + height, 2 * width + height];
+  const offset = ({ passage: [x, y], corridorSide }) => ({
+    top: x - left, right: width + y - top,
+    bottom: width + height + right - x, left: 2 * width + height + bottom - y,
+  }[corridorSide]);
+  const start = offset(origin), end = offset(destination);
+  const clockwise = (end - start + perimeter) % perimeter;
+  const forward = clockwise <= perimeter / 2;
+  const length = forward ? clockwise : perimeter - clockwise;
+  const between = cornerOffsets.map((value, index) => ({
+    point: corners[index],
+    distance: ((forward ? value - start : start - value) + perimeter) % perimeter,
+  })).filter(item => item.distance > 0 && item.distance < length)
+    .sort((a, b) => a.distance - b.distance).map(item => item.point);
+  return [origin.door, origin.passage, ...between, destination.passage, destination.door]
+    .filter((point, i, points) => !i || point[0] !== points[i - 1][0] || point[1] !== points[i - 1][1]);
+}
+
 // All directions use the shared hall corridor, entering rooms only at doors.
 export function roomRoute(floor, destination, transport) {
-  const start = floor.rooms.find(item => item.id === transport).door;
+  const stair = floor.rooms.find(item => item.id === transport);
+  const start = stair.door;
   const end = destination.door;
   if (destination.id === transport) return [start];
+  if (floor.layout === "courtyard") return courtyardRoute(stair, destination);
+  if (floor.layout === "u-shaped") {
+    const from = stair.passage;
+    const to = destination.passage || end;
+    const points = [start, from];
+    if (from[0] !== to[0]) points.push([from[0], crossCorridorY], [to[0], crossCorridorY]);
+    if (destination.passage) points.push(to);
+    points.push(end);
+    return points.filter((point, i) => !i || point[0] !== points[i-1][0] || point[1] !== points[i-1][1]);
+  }
   const approach = destination.via || end;
   return [start, [start[0], CORRIDOR_Y], [approach[0], CORRIDOR_Y],
     ...(destination.via ? [approach] : []), end];

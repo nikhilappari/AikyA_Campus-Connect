@@ -26,6 +26,7 @@
 .indoor-page button { cursor: pointer; }
 .indoor-page button:disabled { cursor: default; opacity: .45; }
 .indoor-page button:focus-visible, .indoor-page input:focus-visible, .indoor-page select:focus-visible, .indoor-plan-scroll:focus-visible { outline: 2px solid var(--indoor-accent); outline-offset: 3px; }
+.indoor-map-links { display: flex; flex-wrap: wrap; column-gap: 18px; }
 .indoor-back { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--indoor-muted); font-size: 12px; margin-bottom: 19px; }
 .indoor-page-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 23px; }
 .indoor-kicker { display: inline-flex; align-items: center; gap: 5px; color: var(--indoor-accent); text-transform: uppercase; letter-spacing: .13em; font-size: 10px; font-weight: 700; }
@@ -69,6 +70,31 @@
 .building-model { --model-width: 66cqw; --model-depth: 28cqw; --floor-height: 13cqw; width: var(--model-width); height: calc(var(--floors) * var(--floor-height)); position: relative; transform-style: preserve-3d; transform: translate(-2cqw, -1cqw) rotateX(-16deg) rotateY(var(--angle)); transition: transform .45s ease; }
 .model-storey { position: absolute; width: 100%; height: var(--floor-height); top: calc(var(--storey) * var(--floor-height)); transform-style: preserve-3d; }
 .model-face { position: absolute; display: block; margin: 0; padding: 0; border: 0; border-top: 1.9cqw solid #faf9f3; border-bottom: 1.1cqw solid #e1e1d7; background: #e9e8de; height: 100%; overflow: hidden; backface-visibility: hidden; box-shadow: inset 0 1px 4px #48575a33; }
+/* The rear elevation and two courtyard wings meet at their back edges.
+   The garden lies on the horizontal plane at the foot of the colonnades. */
+.cotton-stage { position: relative; overflow: hidden; width: 100%; aspect-ratio: 1.35; container-type: inline-size; background: linear-gradient(#dbe8eb, #f7f3ea 69%, #a6b68c); }
+.cotton-model { position: absolute; left: 13%; top: 21%; width: 74%; height: 44%; transform-style: preserve-3d; transform: perspective(115cqw) rotateX(-9deg) rotateY(var(--turn)); transition: transform .35s ease; }
+.cotton-wall { position: absolute; height: 100%; display: flex; flex-direction: column; background: #f0efe7; }
+.cotton-back { inset: 0; }
+.cotton-left, .cotton-right { width: 45cqw; }
+.cotton-left { left: 0; transform-origin: left center; transform: rotateY(-90deg); }
+.cotton-right { right: 0; transform-origin: right center; transform: rotateY(90deg); }
+.cotton-parapet { position: relative; height: 12%; background: repeating-linear-gradient(90deg,#dedcd1 0 1%, transparent 1% 12%), repeating-linear-gradient(46deg,#b8b7ad 0 1px,#eeede5 1px 3px); border-block: 1cqw solid #ecebe3; }
+.cotton-parapet::before { content: ""; position: absolute; bottom: 100%; width: 100%; height: 2.5cqw; background: radial-gradient(ellipse at 50% 110%,transparent 24%,#c9c7bb 27% 34%,transparent 37%) 0 0 / 14% 100% repeat-x; }
+.cotton-balcony { display: block; position: relative; flex: 1; min-height: 0; width: 100%; border: 0; border-radius: 0; border-bottom: 1.15cqw solid #dadbd3; padding: 0; background: linear-gradient(#6b726f,#a6aaa0); }
+.cotton-openings, .cotton-columns, .cotton-balustrade { position: absolute; pointer-events: none; }
+.cotton-openings { inset: 15% 0 0; background: repeating-linear-gradient(90deg,transparent 0 2%,#384648 2% 5%,#99a6a2 5% 5.5%,#4a5656 5.5% 7%,transparent 7% 10%); }
+.cotton-columns { inset: 0; background: repeating-linear-gradient(90deg,#e0ded4 0 1.4%,#b3b7ad 1.4% 2%,transparent 2% 10%); }
+.cotton-balustrade { inset: 57% 0 0; background: repeating-linear-gradient(45deg,#c5c5b9 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,#deded2 0 1px,#9b9e93 1px 3px); border-block: .65cqw solid #f2f0e6; }
+.cotton-balcony.is-selected { border-bottom-color: #008779; }
+.cotton-balcony:focus-visible { z-index: 1; }
+.cotton-level { position: absolute; top: 5%; left: 44%; min-width: 8%; border-radius: 3px; background: #f5f5ef; color: #253d3a; font-size: 2.6cqw; font-weight: 700; }
+.cotton-balcony.is-selected .cotton-level { color: white; background: #007568; }
+.cotton-garden { position: absolute; top: 100%; width: 100%; height: 52cqw; transform-origin: top; transform: rotateX(90deg); background: repeating-linear-gradient(90deg,#93aa73 0 5%,#9ab17b 5% 10%); border: 2cqw solid #637d51; }
+.cotton-garden span { position: absolute; inset: 0 38%; border-inline: 1.5cqw dotted #68854f; background: repeating-linear-gradient(0deg,#d6c3ab 0 5%,#bdac96 5% 6%); }
+.cotton-photo { width: 100%; height: 100%; object-fit: contain; background: var(--indoor-wash); }
+.cotton-stage + .model-toolbar button { display: inline-flex; align-items: center; gap: 5px; }
+@media (prefers-reduced-motion: reduce) { .cotton-model { transition: none; } }
 .model-front { width: 100%; transform: translateZ(calc(var(--model-depth) / 2)); }
 .model-side { width: var(--model-depth); left: calc(100% - var(--model-depth) / 2); transform: rotateY(90deg); background: #c9d0c8; border-top-color: #d4d7cd; border-bottom-color: #afbcb3; }
 .model-glass { position: absolute; top: 10%; bottom: 11%; left: 4%; width: 92%; background: repeating-linear-gradient(90deg, transparent 0 8%, #e0e8e2 8% 9.5%), linear-gradient(145deg, #6b8f96 0%, #b9d7db 38%, #577d81 39%, #8a9e90 75%, #627a79); box-shadow: inset 0 1px 4px #182f3c55; border: 1px solid #839e9a; }
@@ -96,6 +122,9 @@
 .indoor-plan-area { background: var(--indoor-wash); border: 1px solid var(--indoor-border); border-radius: 13px; overflow: hidden; }
 .indoor-plan-scroll { overflow: auto; overscroll-behavior-x: contain; }
 .indoor-blueprint { aspect-ratio: 1000 / 440; position: relative; container-type: inline-size; color: var(--indoor-ink); }
+.indoor-u-outline { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--indoor-paper); stroke: #7f9591; stroke-width: 3; }
+.indoor-cross-corridor { position: absolute; top: 30%; width: 100%; text-align: center; font-size: 1.35cqw; color: var(--indoor-muted); letter-spacing: .12em; }
+.indoor-door.left-door { left: -1px; bottom: calc(50% - 6px); width: 9px; height: 12px; border-bottom-color: #7f9591; border-left-color: var(--indoor-paper); }
 .indoor-footprint { position: absolute; left: 2%; right: 2%; top: 6.82%; bottom: 5%; background: var(--indoor-paper); border: 2px solid #7f9591; }
 .indoor-wing-label { position: absolute; top: 1.4%; color: var(--indoor-muted); font-size: 1.45cqw; font-weight: 700; letter-spacing: .12em; }
 .indoor-wing-label.left { left: 2%; }
@@ -145,3 +174,33 @@
 @media (max-width: 850px) { .indoor-explorer-grid { grid-template-columns: 1fr; } .building-model-wrap { max-width: 350px; margin: 0 auto; } .indoor-model-selected { justify-content: center; } }
 @media (max-width: 540px) { .indoor-page-heading { display: block; } .indoor-building-select { display: block; margin-top: 16px; } .indoor-availability { display: none; } .indoor-model-panel, .indoor-map-panel { padding: 12px; border-radius: 15px; } .indoor-primary { width: 100%; } .indoor-floor-tabs button { padding: 7px 9px; } .indoor-map-heading h2 { font-size: 24px; } .building-model-wrap { max-width: 220px; } }
 @media (prefers-reduced-motion: reduce) { .building-model { transition: none; } }
+.indoor-courtyard { position: absolute; left: 26%; right: 26%; top: 30%; bottom: 30%; display: grid; place-items: center; border: 1px solid #91aa91; background: radial-gradient(ellipse at 14% 25%, #8dbb8b 0 6%, transparent 7%), radial-gradient(ellipse at 86% 75%, #8dbb8b 0 6%, transparent 7%), repeating-linear-gradient(90deg, #dcebdc 0 12%, #d4e5d3 12% 24%); color: #43694a; font-size: 1.7cqw; font-weight: 700; letter-spacing: .12em; }
+.indoor-ring-label { position: absolute; top: 23.5%; left: 0; width: 100%; text-align: center; color: var(--indoor-muted); font-size: 1.35cqw; letter-spacing: .12em; pointer-events: none; }
+.courtyard-plan .indoor-room { font-size: clamp(9px, 1.8cqw, 14px); gap: 2px; }
+.courtyard-plan .indoor-room svg { width: clamp(12px, 2cqw, 18px); }
+.courtyard-plan .room-gate { background: var(--indoor-active); color: var(--indoor-accent); border-style: dashed; }
+.indoor-door.top-door { top: -1px; bottom: auto; border-bottom-color: #7f9591; border-top-color: var(--indoor-paper); }
+/* A stylized four-wing courtyard building, with individually selectable
+   mapped storeys and solar-panel roof surfaces. */
+.vis-model-stage { position: relative; container-type: inline-size; aspect-ratio: 1 / 1.03; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #f7f8f2, #dce6de 80%); perspective: 180cqw; }
+.vis-model-scene { --width: 76cqw; --depth: 52cqw; --storey-height: 7cqw; position: absolute; width: var(--width); height: var(--depth); left: 12%; top: 38%; transform-style: preserve-3d; transform: rotateX(55deg) rotateZ(var(--turn)); transition: transform .4s ease; }
+.vis-model-ground { position: absolute; inset: -5cqw; background: #a2b88c; border: 2cqw solid #dce4d3; border-radius: 3cqw; box-shadow: 0 2cqw 8cqw #34523d55; }
+.vis-model-ground span { position: absolute; inset: 23% 43%; background: #dacbb1; border-radius: 2cqw; }
+.vis-model-ground i { position: absolute; width: 8cqw; height: 8cqw; border-radius: 50%; background: radial-gradient(circle at 33% 30%, #aec98a, #608958 68%, #426b45); }
+.vis-model-ground i:nth-of-type(1) { left: 29%; top: 26%; }.vis-model-ground i:nth-of-type(2) { right: 29%; top: 26%; }.vis-model-ground i:nth-of-type(3) { left: 29%; bottom: 26%; }.vis-model-ground i:nth-of-type(4) { right: 29%; bottom: 26%; }
+.vis-model-storey { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(calc((var(--level) + 1) * var(--storey-height))); pointer-events: none; }
+.vis-facade { position: absolute; display: block; width: var(--width); height: var(--storey-height); margin: 0; padding: 0; background: #f4f2e9; border: 0; border-block: .75cqw solid #d9ded4; transform-origin: top left; text-align: center; pointer-events: auto; }
+.vis-front { top: 100%; left: 0; transform: rotateX(-90deg); }
+.vis-back { top: 0; left: 0; transform: rotateX(-90deg); background: #dfe4dc; }
+.vis-left, .vis-right { width: var(--depth); top: 0; transform: rotateZ(90deg) rotateX(-90deg); background: #e2e7de; }
+.vis-left { left: 0; }.vis-right { left: 100%; }
+.vis-windows { position: absolute; inset: 12% 2% 15%; background: repeating-linear-gradient(90deg, transparent 0 2%, #557671 2% 6%, #a8bbb5 6% 6.6%, #3d5d5d 6.6% 9%, transparent 9% 12%); border-bottom: .35cqw solid #c1ccc4; }
+.vis-facade.is-selected { background: #b8e5d8; border-color: #008779; }
+.vis-floor-label { position: absolute; top: 7%; left: 44%; min-width: 12%; background: #fff; color: #26443c; border-radius: .7cqw; font-size: 3.4cqw; font-weight: 800; line-height: 1.1; }
+.vis-facade.is-selected .vis-floor-label { background: #008779; color: white; }
+.vis-roof { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(calc(4 * var(--storey-height))); pointer-events: none; }
+.vis-roof-wing { position: absolute; background: #d7d9d0; border: .75cqw solid #f6f5ed; box-shadow: inset 0 0 0 .4cqw #bdc8bf; }
+.roof-front, .roof-back { left: 0; right: 0; height: 22%; }.roof-front { bottom: 0; }.roof-back { top: 0; }
+.roof-left, .roof-right { top: 22%; bottom: 22%; width: 23%; }.roof-left { left: 0; }.roof-right { right: 0; }
+.vis-roof-wing span { position: absolute; inset: 12% 7%; background: repeating-linear-gradient(90deg, transparent 0 8%, #b7c4ce 8% 9%), repeating-linear-gradient(0deg, #244f70 0 22%, #97adbc 22% 25%); border: .5cqw solid #7a929e; }
+@media (prefers-reduced-motion: reduce) { .vis-model-scene { transition: none; } }

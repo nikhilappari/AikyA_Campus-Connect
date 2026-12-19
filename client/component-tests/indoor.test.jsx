@@ -39,3 +39,23 @@ test("ground restroom routes approach through the side passage and hall routes u
   expect(roomRoute(second, second.rooms.find(room => room.id === "hall-2-1"), "lift")).toEqual([[539, 320], [539, CORRIDOR_Y], [775, CORRIDOR_Y], [775, 320]]);
   expect(roomRoute(second, second.rooms.find(room => room.id === "lift"), "lift")).toEqual([[539, 320]]);
 });
+
+test("Visveswaraya courtyard routes take the shorter corridor and never cross the courtyard", () => {
+  const model = indoorBuildings.find(building => building.id === "visveswaraya-bhavan");
+  const ground = model.floors[0];
+  const room = id => ground.rooms.find(item => item.id === id);
+  expect(roomRoute(ground, room("lab-2"), "main-gate")).toEqual([
+    [485, 352], [485, 330], [780, 330], [780, 241], [820, 241],
+  ]);
+  const first = model.floors[1];
+  for (const start of first.rooms) {
+    for (const destination of first.rooms) {
+      const points = roomRoute(first, destination, start.id);
+      expect(points[0]).toEqual(start.door);
+      expect(points.at(-1)).toEqual(destination.door);
+      for (let i = 1; i < points.length; i++) {
+        expect(points[i][0] === points[i-1][0] || points[i][1] === points[i-1][1]).toBe(true);
+      }
+    }
+  }
+});

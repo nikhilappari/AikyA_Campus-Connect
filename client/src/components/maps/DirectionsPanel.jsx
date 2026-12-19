@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { X, Minus, LocateFixed, Accessibility, ExternalLink, Footprints, Route, ArrowUp, CornerUpLeft, CornerUpRight, RotateCcw, Flag, Focus, Network } from "lucide-react";
 import { hasCoordinates, isVerified } from "../../lib/campusInfo.js";
+import { Link } from "react-router-dom";
+import { indoorMapPath } from "../../data/indoorBuildings.js";
 import { useGeolocation } from "../../lib/useGeolocation.js";
 
 export default function DirectionsPanel({ target, origin: originProp, onLocate, onClose, route,
@@ -11,6 +13,7 @@ export default function DirectionsPanel({ target, origin: originProp, onLocate, 
   const geo = useGeolocation();
   useEffect(() => { if (geo.location || geo.error) onLocate?.(geo.location); }, [geo.location, geo.error, onLocate]);
   const origin = originProp || geo.location;
+  const indoorPath = indoorMapPath(target);
   const ready = route?.status === "ready";
   const start = routeOrigin || origin;
   const mapsHref = hasCoordinates(target) ? `https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${hasCoordinates(start) ? `${start.latitude},${start.longitude}` : ""};${target.latitude},${target.longitude}` : null;
@@ -53,7 +56,7 @@ export default function DirectionsPanel({ target, origin: originProp, onLocate, 
       </> : <div className="campus-route-unavailable"><Route size={22} /><strong>Walking route unavailable</strong><p>{route?.message || "A connected walking route could not be calculated for these locations."}</p></div>}
       <button className="btn btn-soft" onClick={() => setAccessible(value => !value)} aria-pressed={accessible}><Accessibility size={16} /> Accessibility information</button>
       {accessible && <p className="muted">No verified ramp, lift or step-free route data is recorded. Avoiding mapped steps does not guarantee accessible entry.</p>}
-      <p className="muted">Floor: {target.floor || "not recorded"}. Indoor routes are not mapped.</p>
+      {indoorPath ? <Link className="btn btn-soft" to={indoorPath}>Open indoor directions for {target.name}</Link> : <p className="muted">Floor: {target.floor || "not recorded"}. Indoor routes are not mapped.</p>}
       {mapsHref ? <a className="btn btn-soft" href={mapsHref} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Open directions in OpenStreetMap</a> : <p role="status">Valid destination coordinates are not available. Use the recorded building/floor details.</p>}
     </div>
   </div>;

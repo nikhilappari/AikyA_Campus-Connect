@@ -267,7 +267,12 @@ export default function CampusMap({ mode = "page", onNavigate, height }) {
   const setSelected = useCallback((poi) => setSelectedId(poi ? String(poi._id) : null), []);
   const [routeTarget, setRouteTarget] = useState(null);
   useEffect(() => {
-    setRouteTarget(previous => previous ? places.find(place => place._id === previous._id) || null : null);
+    setRouteTarget(previous => {
+      if (!previous) return null;
+      const mappedId = previous.mappedOsmId || previous.osmId;
+      return places.find(place => place._id === previous._id ||
+        (mappedId && (place.mappedOsmId || place.osmId) === mappedId)) || null;
+    });
   }, [places]);
   const [userLoc, setUserLoc] = useState(null);
   const [routeStartId, setRouteStartId] = useState("gate");
@@ -287,6 +292,8 @@ export default function CampusMap({ mode = "page", onNavigate, height }) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const requestedPoi = searchParams.get("poi");
+  const requestedRoute = searchParams.get("route");
+  const openedRequest = useRef(null);
   const [indoor, setIndoor] = useState(false);
   const [floor, setFloor] = useState("all");
 
@@ -328,6 +335,8 @@ export default function CampusMap({ mode = "page", onNavigate, height }) {
     const map = L.map(el, {
       center: [CAMPUS_CENTER.latitude, CAMPUS_CENTER.longitude],
       zoom: 18,
+      // Leaflet zoom transitions can finish after switching to the indoor page.
+      zoomAnimation: false,
       zoomSnap: 0.25,
       zoomDelta: 0.5,
       minZoom: 15,
@@ -346,10 +355,9 @@ export default function CampusMap({ mode = "page", onNavigate, height }) {
       el.classList.toggle("zoom-far", map.getZoom() < 15.8);
     });
 
-    // Clicking empty map closes any open panel.
+    // Dismiss place details while keeping active walking directions.
     map.on("click", () => {
       setSelected(null);
-      setRouteTarget(null);
     });
 
     const toggleZoomFar = () => el.classList.toggle("zoom-far", map.getZoom() < 15.8);
@@ -375,9 +383,22 @@ export default function CampusMap({ mode = "page", onNavigate, height }) {
   }, []);
 
   useEffect(() => {
-    const place = places.find((poi) => String(poi._id) === requestedPoi || (poi.mappedOsmId && `osm:${poi.mappedOsmId}` === requestedPoi));
-    if (place) { setSelected(place); if (hasCoordinates(place)) mapRef.current?.flyTo([place.latitude, place.longitude], 19); }
-  }, [requestedPoi, places, setSelected]);
+    const id = requestedRoute || requestedPoi;
+    const request = id && JSON.stringify([requestedRoute, requestedPoi]);
+    if (!request) { openedRequest.current = null; return; }
+    if (openedRequest.current === request) return;
+    const place = places.find(poi => String(poi._id) === id || (poi.mappedOsmId && `osm:${poi.mappedOsmId}` === id));
+    if (!place) return;
+    openedRequest.current = request;
+    if (requestedRoute) {
+      setSelected(null);
+      setRouteTarget(place);
+    } else {
+      setRouteTarget(null);
+      setSelected(place);
+      if (hasCoordinates(place)) mapRef.current?.flyTo([place.latitude, place.longitude], 19);
+    }
+  }, [requestedPoi, requestedRoute, places, setSelected]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -548,6 +569,12 @@ export default function CampusMap({ mode = "page", onNavigate, height }) {
     map.fitBounds(campusViewBounds, { padding: [24, 24], maxZoom: 18, animate: true });
   };
 
+  const startNavigation = place => {
+    if (mode !== "page" && onNavigate) return onNavigate(place);
+    setSelected(null);
+    setRouteTarget(place);
+  };
+
   const setMyLocation = () => { setRouteStartId("gps"); geo.locate(); };
 
   const searchMatches = useMemo(() => {
@@ -604,7 +631,7 @@ export default function CampusMap({ mode = "page", onNavigate, height }) {
     </div>
     <DataStatus loading={loading} error={error} retry={refresh} />
     {geo.error && <p role="alert">{geo.error}</p>}
-    {geo.tracking && <div><p>Live location is on. Your position updates as you move.</p><button className="btn btn-soft" onClick={() => { geo.stop(); setUserLoc(null); }}>Stop live location</button></div>}
+    {geo.tracking && <div><p>Live location is on. Your position updates as you move.</p><button className="btn btn-soft" onClick={() => { geo.stop(); setUserLoc(null); setRouteStartId(id => id === "gps" ? "gate" : id); }}>Stop live location</button></div>}
     {userLoc && <p role="status">GPS accuracy: {userLoc.accuracy == null ? "unknown" : `±${Math.round(userLoc.accuracy)} m`}. Outdoor estimate.</p>}
     {tileError && <div role="alert">{BASEMAPS[basemap].label} tiles could not load. <button className="btn btn-soft" onClick={() => { setTileError(false); tileLayerRef.current?.redraw(); }}>Retry map</button></div>}
     {mapError && <div role="alert">{mapError}</div>}
@@ -696,7 +723,7 @@ export default function CampusMap({ mode = "page", onNavigate, height }) {
               <small>Select any outline for details. Names come from the published map.</small>
             </div></details>}
           </>}
-      {selected?.osmId && <MappedPlaceDetail place={selected} layout={liveMap.layout} onClose={() => setSelected(null)} onNavigate={place => { setSelected(null); setRouteTarget(place); }} />}
+      {selected?.osmId && <MappedPlaceDetail place={selected} layout={liveMap.layout} onClose={() => setSelected(null)} onNavigate={startNavigation} />}
       {selected && !selected.osmId && (
         <BuildingDetail
           poi={selected}
@@ -707,14 +734,7 @@ export default function CampusMap({ mode = "page", onNavigate, height }) {
           onToggleFavorite={toggleFavorite}
           onVisit={recordVisit}
           onClose={() => setSelected(null)}
-          onNavigate={(poi) => {
-            if (mode === "page") {
-              setSelected(null);
-              setRouteTarget(poi);
-            } else {
-              onNavigate?.(poi);
-            }
-          }}
+          onNavigate={startNavigation}
         />
       )}
 
