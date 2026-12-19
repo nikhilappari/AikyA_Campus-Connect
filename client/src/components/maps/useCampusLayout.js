@@ -75,14 +75,21 @@ export default function useCampusLayout(mapRef, { layout: campusLayout = savedLa
       layers.forEach(featureLayer => {
         const feature = featureLayer.feature;
         const place = mappedPlaceIndex.get(feature.id);
-        const label = document.createElement("span");
         const overviewName = overviewNames.get(feature.id);
-        label.textContent = overviewName || place.name;
+        const displayName = feature.id === "way/1324024051"
+          ? "Flag"
+          : feature.id === "node/12252014779" || /^ball canteen$/i.test(place.name || "")
+            ? "Canteens"
+            : overviewName || place.name;
+        const label = document.createElement("span");
+        label.textContent = displayName;
         const anchor = map.latLngToContainerPoint([place.latitude, place.longitude]);
-        const width = overviewName ? 82 : Math.min(148, Math.max(65, label.textContent.length * 6 + 16));
-        const halfWidth = width / 2 + 5;
+        const isVerticalLabel = /laund|^canteens$/i.test(displayName || "");
+        const span = overviewName ? 82 : Math.min(110, Math.max(36, displayName.length * 4.4 + 8));
+        const halfWidth = isVerticalLabel ? 7 : span / 2 + 2;
+        const halfHeight = isVerticalLabel ? span / 2 + 2 : 9;
         let position = anchor;
-        // Place nearby western campus labels around their building centres when
+        // Place nearby western campus overview labels around their building centres when
         // they would otherwise overlap at the full-campus zoom level.
         if (overviewName && anchor.x >= 0 && anchor.x <= size.x && anchor.y >= 0 && anchor.y <= size.y) {
           const offsets = [[0, 0], [0, -44], [0, 44], [-46, 0], [46, 0],
@@ -93,13 +100,26 @@ export default function useCampusLayout(mapRef, { layout: campusLayout = savedLa
           ));
           position = candidates.find(candidate => available(labelBox(candidate, halfWidth))) || anchor;
         }
-        const box = labelBox(position, halfWidth);
-        const permanent = labels && !!(overviewName || feature.properties.name || feature.properties["name:en"]) && !feature.properties.highway && available(box);
+        const box = {
+          left: position.x - halfWidth,
+          right: position.x + halfWidth,
+          top: position.y - halfHeight,
+          bottom: position.y + halfHeight,
+        };
+        const isBuilding = !!feature.properties.building;
+        const isNamedArtwork = feature.id === "way/1324024051" || feature.id === "way/1324007509" || feature.id === "node/12252014779";
+        const isHiddenLabel = feature.id === "node/12251987840" || /^aditya college of engineering and technology$/i.test(displayName || "");
+        const hasLabel = labels && !isHiddenLabel && !!(overviewName || feature.properties.name || feature.properties["name:en"] || feature.id === "way/1324024051") && !feature.properties.highway;
+        const inView = box.left >= 0 && box.right <= size.x && box.top >= 0 && box.bottom <= size.y;
+        const permanent = hasLabel && inView && (isBuilding || isNamedArtwork || available(box));
         if (permanent) occupied.push(box);
         featureLayer.unbindTooltip();
         featureLayer.bindTooltip(label, {
-          permanent, offset: position.subtract(anchor),
-          direction: "center", className: `osm-place-label${overviewName ? " osm-overview-label" : ""}${place._id === selectedId ? " osm-label-selected" : ""}`, opacity: 1,
+          permanent,
+          offset: overviewName ? position.subtract(anchor) : [0, 0],
+          direction: "center",
+          className: `osm-place-label${overviewName ? " osm-overview-label" : ""}${isVerticalLabel ? " osm-label-vertical" : ""}${place._id === selectedId ? " osm-label-selected" : ""}`,
+          opacity: 1,
         });
       });
     };

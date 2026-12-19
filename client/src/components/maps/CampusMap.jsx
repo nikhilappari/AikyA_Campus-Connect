@@ -72,7 +72,7 @@ const BASEMAPS = {
 
 const BOUNDS = getCampusConfig().bounds;
 
-const ROUTE_COLOR = { light: "#1c7e6e", dark: "#73ddc0" };
+const ROUTE_COLOR = { light: "#07579c", dark: "#38bdf8" };
 const USER_COLOR = "#1E9E5A";
 
 /* ---------------------------------------------------------------
