@@ -341,8 +341,8 @@ export default function CampusMap({ mode = "page", onNavigate, height, hideFulls
     if (!el || mapRef.current) return;
 
     const mapBounds = L.latLngBounds(
-      [BOUNDS.minLat - 0.0012, BOUNDS.minLng - 0.0012],
-      [BOUNDS.maxLat + 0.0012, BOUNDS.maxLng + 0.0012]
+      [BOUNDS.minLat - 0.01, BOUNDS.minLng - 0.01],
+      [BOUNDS.maxLat + 0.01, BOUNDS.maxLng + 0.01]
     );
 
     const map = L.map(el, {
@@ -355,7 +355,7 @@ export default function CampusMap({ mode = "page", onNavigate, height, hideFulls
       minZoom: 15,
       maxZoom: 19,
       maxBounds: mapBounds,
-      maxBoundsViscosity: 0.7,
+      maxBoundsViscosity: 0.25,
       zoomControl: false,
       attributionControl: true,
     });

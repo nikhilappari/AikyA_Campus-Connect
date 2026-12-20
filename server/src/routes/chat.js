@@ -3,6 +3,7 @@ const { adminOnly } = require("../middleware/auth");
 const DefaultQueryLog = require("../models/QueryLog");
 const campus = require("../services/campusDataService");
 const ai = require("../services/aiService");
+const { matchAgentKnowledge } = require("../services/campusAgent");
 const { asyncRoute } = require("../middleware/errors");
 const { parse, chat, validateQuery } = require("../validation");
 const {
@@ -100,6 +101,56 @@ function createChatRouter({
                 escalated: false,
                 sources: [],
                 notices: [],
+              };
+            }
+            const agentMatch = matchAgentKnowledge(message);
+            if (agentMatch) {
+              let agentAnswer = agentMatch.answer;
+              let agentProviderStatus = "local";
+              if (allowExternalAI && !sensitiveQuestion(message)) {
+                try {
+                  const agentContext = {
+                    sources: [
+                      {
+                        id: "PointOfInterest:000000000000000000000000",
+                        recordId: "000000000000000000000000",
+                        type: "PointOfInterest",
+                        label: agentMatch.plan.title,
+                        path: "/map",
+                      },
+                    ],
+                    facts: agentMatch.facts.map((text, idx) => ({
+                      id: `PointOfInterest:000000000000000000000000:agent-${idx}`,
+                      sourceId: "PointOfInterest:000000000000000000000000",
+                      label: agentMatch.plan.title,
+                      text,
+                      externalAllowed: true,
+                    })),
+                    clarification: false,
+                    notices: [],
+                  };
+                  const selection = await answerCampusQuestion({
+                    question: message,
+                    context: agentContext,
+                    signal,
+                  });
+                  if (selection && typeof selection.answer === "string" && selection.answer.trim()) {
+                    agentAnswer = selection.answer.trim();
+                    agentProviderStatus = "used";
+                  }
+                } catch {
+                  agentProviderStatus = "local";
+                }
+              }
+              return {
+                answer: agentAnswer,
+                status: "answered",
+                providerStatus: agentProviderStatus,
+                retryable: false,
+                escalated: false,
+                sources: [],
+                notices: [],
+                plan: agentMatch.plan,
               };
             }
             let context;

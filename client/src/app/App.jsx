@@ -6,6 +6,7 @@ import AppLoading from "./AppLoading.jsx";
 const Landing = lazy(() => import("../pages/Landing.jsx"));
 const Dashboard = lazy(() => import("../pages/Dashboard.jsx"));
 const CampusMapPage = lazy(() => import("../pages/CampusMap.jsx"));
+const AdityaDrive = lazy(() => import("../pages/AdityaDrive.jsx"));
 const Buildings = lazy(() => import("../pages/Buildings.jsx"));
 const Departments = lazy(() => import("../pages/Departments.jsx"));
 const Projects = lazy(() => import("../pages/Projects.jsx"));
@@ -24,6 +25,7 @@ export default function App() {
         <Route element={<AppShell />}>
           <Route index element={<Dashboard />} />
           <Route path="map" element={<CampusMapPage />} />
+          <Route path="drive" element={<AdityaDrive />} />
           <Route path="map/indoor/:buildingId" element={<Buildings />} />
           <Route path="buildings" element={<Navigate to="/map" replace />} />
           <Route path="departments" element={<Departments />} />

@@ -1,7 +1,7 @@
 import { NavLink, Link } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import {
-  Home, Map, Building2, FolderKanban, ClipboardCheck, Bus, Hotel, CalendarDays, ShieldCheck, PanelsLeftBottom, Sparkles,
+  Home, Map, Car, Building2, FolderKanban, ClipboardCheck, Bus, Hotel, CalendarDays, ShieldCheck, PanelsLeftBottom, Sparkles,
 } from "lucide-react";
 import { useAuth } from "../../app/providers/AuthContext.jsx";
 import aikyaLogo from "../../assets/aikya-logo.png";
@@ -12,6 +12,7 @@ export const NAV_SECTIONS = [
     items: [
       { to: "/", label: "Home", icon: Home, end: true },
       { to: "/map", label: "Explore", icon: Map },
+      { to: "/drive", label: "Aditya Drive", icon: Car },
       { to: "/departments", label: "Departments", icon: Building2 },
       { to: "/projects", label: "Projects", icon: FolderKanban },
       { to: "/attendance-permission", label: "Permissions", icon: ClipboardCheck },

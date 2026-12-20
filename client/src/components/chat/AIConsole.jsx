@@ -95,7 +95,7 @@ export default function AIConsole({ data }) {
       </div>
 
       <div className="ai-hero-body">
-        {showWelcome && <AIOrb />}
+        {showWelcome && <AIOrb size={128} />}
 
         <AnimatePresence mode="wait">
           {showWelcome ? (

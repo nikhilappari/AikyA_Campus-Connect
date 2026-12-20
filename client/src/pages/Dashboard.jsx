@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Navigation, ClipboardCheck, BookOpen, Bus, CalendarDays, Star, Clock, Sparkles } from "lucide-react";
 import { useUniverse } from "../lib/useUniverse.js";
 import { useFavorites } from "../lib/useFavorites.js";
+import { useAuth } from "../app/providers/AuthContext.jsx";
 import AIConsole from "../components/chat/AIConsole.jsx";
 import { Counter, EmptyState } from "../components/common/ui.jsx";
 import { motion } from "framer-motion";
@@ -23,6 +24,7 @@ const CAT_ICON = {
 };
 
 export default function Dashboard() {
+  const { user } = useAuth() || {};
   const { data, loading, error, errors, statuses, refresh } = useUniverse();
   const { favorites, recents } = useFavorites();
   const pois = data.pois || [];
@@ -48,8 +50,8 @@ export default function Dashboard() {
       {!loading && !error && ![pois, buses, events, data.departments || []].some((items) => items.length) && <EmptyState title="No campus information yet" subtitle="Information will appear here after an administrator adds it." />}
       <div className="dash-welcome">
         <div style={{ minWidth: 0 }}>
-          <div className="dash-welcome-kicker">AIKYA Command Center</div>
-          <h1>What's happening today?</h1>
+          <div className="dash-welcome-kicker">ADITYA UNIVERSITY · SURAMPALEM</div>
+          <h1>{user?.name ? <>Welcome, <span className="dash-accent">{user.name}</span></> : <>Campus <span className="dash-accent">Overview</span></>}</h1>
         </div>
         <div className="dash-welcome-right">
           <span className="chip-row" style={{ gap: 8 }}>

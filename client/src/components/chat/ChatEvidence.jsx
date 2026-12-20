@@ -46,13 +46,19 @@ export function ExternalAIConsent({ checked, onChange, disabled }) {
     </label>
   );
 }
+const SAFE_PATH = /^\/(?:faculty|departments|buses|events|canteen|hostels|map(?:\/indoor\/[a-z0-9-]+|\?poi=[a-f0-9]{24})?)$/;
+
 export default function ChatEvidence({ message, onRetry, onClarify, loading }) {
   const safeSources = (message.sources || []).filter((source) =>
-    /^\/(?:faculty|departments|buses|events|canteen|hostels|map(?:\?poi=[a-f0-9]{24})?)$/.test(
-      source.path || "",
-    ),
+    SAFE_PATH.test(source.path || ""),
   );
+  const plan = message.plan && Array.isArray(message.plan.steps) ? message.plan : null;
+  const planDestination =
+    plan?.destination && SAFE_PATH.test(plan.destination.path || "")
+      ? plan.destination
+      : null;
   const hasContent =
+    Boolean(plan) ||
     message.providerStatus === "used" ||
     message.status === "unavailable" ||
     (message.notices && message.notices.length > 0) ||
@@ -62,6 +68,35 @@ export default function ChatEvidence({ message, onRetry, onClarify, loading }) {
   if (!hasContent) return null;
   return (
     <div className="chat-evidence">
+      {plan && (
+        <div className="agent-plan" aria-label={plan.title || "Action plan"}>
+          {plan.title && <div className="agent-plan-title">{plan.title}</div>}
+          <ol className="agent-plan-steps">
+            {plan.steps.map((item, idx) => {
+              const stepPath = item.path && SAFE_PATH.test(item.path) ? item.path : null;
+              return (
+                <li key={item.step || idx}>
+                  <span className="agent-step-num">{item.step || idx + 1}</span>
+                  <span className="agent-step-body">
+                    <span>{item.text}</span>
+                    {stepPath && (
+                      <Link className="agent-step-link" to={stepPath}>
+                        {item.actionLabel || "Open"} →
+                      </Link>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+          {planDestination && (
+            <Link className="agent-nav-btn" to={planDestination.path}>
+              <span>Navigate: {planDestination.label}</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          )}
+        </div>
+      )}
       {message.providerStatus === "used" && (
         <p className="chat-evidence-notice">AI-assisted campus answer</p>
       )}
