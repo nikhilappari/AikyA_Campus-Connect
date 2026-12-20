@@ -56,7 +56,10 @@ export default function AIConsole({ data }) {
     await sendRequest(trimmed);
   }
 
-  const goToMap = (poi) => navigate("/map");
+  const goToMap = (poi) => {
+    const target = poi?._id || poi?.block || poi?.name;
+    navigate(target ? `/map?route=${encodeURIComponent(String(target))}` : "/map");
+  };
   const goToInfo = (poi) =>
     navigate(poi?.type === "shop" ? "/canteen" : "/map");
 
