@@ -779,7 +779,7 @@ a.chip { text-decoration: none; }
 .live-pill .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); animation: pulse 2s infinite; }
 @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 var(--success-soft); } 50% { box-shadow: 0 0 0 6px transparent; } }
 
-.ai-hero-body { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 14px 0 4px; }
+.ai-hero-body { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 20px 0 4px; }
 .ai-greet { font-family: var(--font-display); font-weight: 750; font-size: clamp(20px, 2.2vw, 26px); letter-spacing: -0.03em; margin-top: 10px; }
 .ai-sub { color: var(--text-weak); font-size: 13px; margin-top: 4px; max-width: 420px; }
 
@@ -808,7 +808,7 @@ a.chip { text-decoration: none; }
 /* AI orb */
 .orb-wrap { position: relative; width: 128px; height: 128px; display: flex; align-items: center; justify-content: center; }
 .orb {
-  position: relative; width: 92px; height: 92px; border-radius: 50%;
+  position: relative; width: 82px; height: 82px; border-radius: 50%;
   background:
     radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 42%),
     radial-gradient(circle at 68% 74%, rgba(111, 199, 248, 0.9), rgba(111, 199, 248, 0) 52%),
@@ -830,12 +830,12 @@ a.chip { text-decoration: none; }
   transform: rotate(-18deg);
 }
 .orb-ring {
-  position: absolute; inset: -8px; border-radius: 50%;
+  position: absolute; inset: 10px; border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.4);
   animation: orbit-spin 14s linear infinite;
 }
 .orb-ring::before { content: ""; position: absolute; top: -4px; left: 50%; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-strong); box-shadow: 0 0 12px var(--accent); }
-.orb-ring.r2 { inset: -18px; animation-duration: 26s; animation-direction: reverse; border-style: dashed; }
+.orb-ring.r2 { inset: 0; animation-duration: 26s; animation-direction: reverse; border-style: dashed; }
 @keyframes orbit-spin { to { transform: rotate(360deg); } }
 
 /* AI console */
@@ -1829,9 +1829,9 @@ a.chip { text-decoration: none; }
   .snapshot-card { padding: 14px; }
   .ai-hero { padding: 22px 18px 20px; border-radius: 28px; }
   .orb-wrap { width: 130px; height: 130px; }
-  .orb { width: 96px; height: 96px; }
-  .orb-ring { inset: -8px; }
-  .orb-ring.r2 { inset: -20px; }
+  .orb { width: 82px; height: 82px; }
+  .orb-ring { inset: 10px; }
+  .orb-ring.r2 { inset: 0; }
   .recent-row { flex-wrap: nowrap; }
   .recent-card { flex-basis: 190px; }
   .landing-hero { padding: 70px 16px 28px; }

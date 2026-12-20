@@ -400,7 +400,18 @@ export default function CampusMap({ mode = "page", onNavigate, height, hideFulls
     const request = id && JSON.stringify([requestedRoute, requestedPoi]);
     if (!request) { openedRequest.current = null; return; }
     if (openedRequest.current === request) return;
-    const place = places.find(poi => String(poi._id) === id || (poi.mappedOsmId && `osm:${poi.mappedOsmId}` === id));
+    const normalizeKey = (value) => String(value || "")
+      .toLowerCase()
+      .replace(/visvesvaraya|visweshara|visweswaraya|vishweshwara|vishveshwaraya/g, "visveswaraya")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+    const targetKey = normalizeKey(id);
+    const place =
+      places.find(poi => String(poi._id) === id || (poi.mappedOsmId && `osm:${poi.mappedOsmId}` === id)) ||
+      (targetKey
+        ? places.find(poi => normalizeKey(poi.name) === targetKey || (poi.block && normalizeKey(poi.block) === targetKey)) ||
+          places.find(poi => normalizeKey(poi.name).includes(targetKey) || targetKey.includes(normalizeKey(poi.name)) && normalizeKey(poi.name).length >= 4)
+        : null);
     if (!place) return;
     openedRequest.current = request;
     if (requestedRoute) {

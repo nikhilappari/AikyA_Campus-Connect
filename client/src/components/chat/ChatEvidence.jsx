@@ -46,7 +46,7 @@ export function ExternalAIConsent({ checked, onChange, disabled }) {
     </label>
   );
 }
-const SAFE_PATH = /^\/(?:faculty|departments|buses|events|canteen|hostels|map(?:\/indoor\/[a-z0-9-]+|\?poi=[a-f0-9]{24})?)$/;
+const SAFE_PATH = /^\/(?:faculty|departments|buses|events|canteen|hostels|map(?:\/indoor\/[a-z0-9-]+|\?poi=[a-f0-9]{24}|\?route=[a-zA-Z0-9%:._-]+)?)$/;
 
 export default function ChatEvidence({ message, onRetry, onClarify, loading }) {
   const safeSources = (message.sources || []).filter((source) =>

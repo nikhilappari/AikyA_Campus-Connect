@@ -114,7 +114,8 @@ const PROCEDURES = [
     ],
     destination: {
       label: "Cotton Bhavan · Fee Room (Ground Floor)",
-      path: "/map/indoor/cotton-bhavan",
+      path: "/map?route=Cotton%20Bhavan",
+      indoorPath: "/map/indoor/cotton-bhavan",
     },
   },
   {
@@ -138,7 +139,8 @@ const PROCEDURES = [
     ],
     destination: {
       label: "Visveswaraya Bhavan · Transport Dept (Ground Floor)",
-      path: "/map/indoor/visveswaraya-bhavan",
+      path: "/map?route=Visveswaraya%20Bhavan",
+      indoorPath: "/map/indoor/visveswaraya-bhavan",
     },
   },
 ];
@@ -199,7 +201,8 @@ function matchAgentKnowledge(message) {
         steps: bhavan.highlights.map((text, index) => ({ step: index + 1, text })),
         destination: {
           label: `Navigate to ${bhavan.name}`,
-          path: bhavan.indoorPath,
+          path: `/map?route=${encodeURIComponent(bhavan.name)}`,
+          indoorPath: bhavan.indoorPath,
         },
       },
     };

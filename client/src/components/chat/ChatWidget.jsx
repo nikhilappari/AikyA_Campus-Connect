@@ -48,8 +48,11 @@ export default function ChatWidget() {
     await sendRequest(trimmed);
   }
 
-  const goTo = (poi, info) =>
-    navigate(info ? (poi?.type === "shop" ? "/canteen" : "/map") : "/map");
+  const goTo = (poi, info) => {
+    if (info && poi?.type === "shop") return navigate("/canteen");
+    const target = poi?._id || poi?.block || poi?.name;
+    navigate(target ? `/map?route=${encodeURIComponent(String(target))}` : "/map");
+  };
 
   return (
     <>
