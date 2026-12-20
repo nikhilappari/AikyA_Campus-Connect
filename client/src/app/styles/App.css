@@ -2285,3 +2285,59 @@ select option, .admin-field select option { background: var(--bg-bot, #0c172a); 
   .prj-panel { padding: 14px; }
   .prj-modal { padding: 16px; }
 }
+
+/* Campus Service Agent Card */
+.service-card {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 12px 14px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--border-strong);
+  font-size: 13px; overflow-wrap: anywhere;
+}
+.service-card-head {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.service-card-badge {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px; border-radius: var(--radius-pill);
+  background: var(--accent-soft); color: var(--accent-strong);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.03em;
+}
+.service-card-title { font-size: 14px; color: var(--text); }
+.service-steps {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.service-step {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 8px 10px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.service-step.is-done { opacity: 0.8; }
+.service-step-num {
+  width: 22px; height: 22px; flex-shrink: 0;
+  border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--accent); color: #fff; font-size: 11.5px; font-weight: 700;
+}
+.service-step.is-done .service-step-num { background: var(--success, #15803d); }
+.service-step-title { font-weight: 600; font-size: 12.5px; color: var(--text); }
+.service-step-desc { font-size: 12px; color: var(--text-weak); margin-top: 2px; }
+.service-dest {
+  display: flex; flex-direction: column; gap: 5px;
+  padding: 9px 11px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.service-dest-row {
+  display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text);
+}
+.service-dest-note {
+  margin: 4px 0 0; font-size: 11.5px; color: var(--text-weak);
+}
+.service-dest-unavailable {
+  margin: 0; font-size: 12px; color: var(--warning); font-weight: 600;
+}
+.service-quick-actions, .service-card-actions {
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.service-quick-btn, .service-nav-btn {
+  min-height: 36px; font-size: 12.5px;
+}

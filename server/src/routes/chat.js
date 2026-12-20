@@ -1,7 +1,9 @@
 const express = require("express");
 const { adminOnly } = require("../middleware/auth");
 const DefaultQueryLog = require("../models/QueryLog");
+const DefaultPointOfInterest = require("../models/PointOfInterest");
 const campus = require("../services/campusDataService");
+const { createCampusServiceAgent } = require("../services/campusServiceAgent");
 const ai = require("../services/aiService");
 const { matchAgentKnowledge } = require("../services/campusAgent");
 const { asyncRoute } = require("../middleware/errors");
@@ -27,7 +29,11 @@ const PROVIDER_CODES = new Set([
 ]);
 function createChatRouter({
   QueryLog = DefaultQueryLog,
+  PointOfInterest = DefaultPointOfInterest,
   retrieveCampusContext = campus.retrieveCampusContext,
+  handleServiceQuery = createCampusServiceAgent({ PointOfInterest }).handleServiceQuery,
+  resolveServiceById = createCampusServiceAgent({ PointOfInterest }).resolveServiceById,
+  classifyServiceIntent = ai.classifyServiceIntent,
   answerCampusQuestion = ai.answerCampusQuestion,
   limiter,
   maxConcurrent = 4,
@@ -71,7 +77,7 @@ function createChatRouter({
     limiter,
     validateQuery(),
     asyncRoute(async (req, res) => {
-      const { message, allowExternalAI } = parse(chat, req.body);
+      const { message, allowExternalAI, serviceContext } = parse(chat, req.body);
       if (inFlight >= maxConcurrent)
         return res
           .status(429)
@@ -94,7 +100,7 @@ function createChatRouter({
             if (/^(?:hi|hello|hey|good morning|good afternoon|good evening|thanks|thank you|help|who are you|what are you|what is your name|tell me about yourself|how are you|what can you do|what do you do|how do you work|how can you help(?: me)?|what can you help(?: me)? with)[?!. ]*$/i.test(message.trim()) ||
                 /^(?:(?:can you )?tell me about|what is|what can you tell me about) (?:the )?(?:aditya (?:university|college|campus)|aikya|this campus)[?.! ]*$/i.test(message.trim())) {
               return {
-                answer: "Hello! I am AIKYA, your campus assistant. I can help you find campus buildings, departments, faculty, food, bus routes and events. Try asking where the CSE department is, when the library opens, or which buses go to Kakinada.",
+                answer: "Hello! I am AIKYA, your campus assistant. I can help you find campus buildings, departments, faculty, food, bus routes, events, and campus services like fee payments, accounting/loan payments, phone number updates, certificate collection, and student ID cards.",
                 status: "answered",
                 providerStatus: "local",
                 retryable: false,
@@ -103,55 +109,37 @@ function createChatRouter({
                 notices: [],
               };
             }
-            const agentMatch = matchAgentKnowledge(message);
-            if (agentMatch) {
-              let agentAnswer = agentMatch.answer;
-              let agentProviderStatus = "local";
-              if (allowExternalAI && !sensitiveQuestion(message)) {
-                try {
-                  const agentContext = {
-                    sources: [
-                      {
-                        id: "PointOfInterest:000000000000000000000000",
-                        recordId: "000000000000000000000000",
-                        type: "PointOfInterest",
-                        label: agentMatch.plan.title,
-                        path: "/map",
-                      },
-                    ],
-                    facts: agentMatch.facts.map((text, idx) => ({
-                      id: `PointOfInterest:000000000000000000000000:agent-${idx}`,
-                      sourceId: "PointOfInterest:000000000000000000000000",
-                      label: agentMatch.plan.title,
-                      text,
-                      externalAllowed: true,
-                    })),
-                    clarification: false,
-                    notices: [],
-                  };
-                  const selection = await answerCampusQuestion({
-                    question: message,
-                    context: agentContext,
-                    signal,
+            const serviceResponse = await bounded(
+              () => handleServiceQuery(message, { serviceContext }),
+              3000,
+              signal,
+              "RETRIEVAL_TIMEOUT",
+            );
+            if (serviceResponse) {
+              return serviceResponse;
+            }
+            if (
+              allowExternalAI &&
+              !sensitiveQuestion(message) &&
+              typeof classifyServiceIntent === "function"
+            ) {
+              try {
+                const classified = await classifyServiceIntent({
+                  question: message,
+                  serviceContext,
+                  signal,
+                });
+                if (classified?.serviceId && classified.serviceId !== "NONE") {
+                  const resolvedService = await resolveServiceById(classified.serviceId, {
+                    hodConfirmed: classified.hodConfirmed,
                   });
-                  if (selection && typeof selection.answer === "string" && selection.answer.trim()) {
-                    agentAnswer = selection.answer.trim();
-                    agentProviderStatus = "used";
+                  if (resolvedService) {
+                    return { ...resolvedService, providerStatus: "used" };
                   }
-                } catch {
-                  agentProviderStatus = "local";
                 }
+              } catch {
+                /* Fall through to general campus retrieval if Groq is unconfigured or unavailable. */
               }
-              return {
-                answer: agentAnswer,
-                status: "answered",
-                providerStatus: agentProviderStatus,
-                retryable: false,
-                escalated: false,
-                sources: [],
-                notices: [],
-                plan: agentMatch.plan,
-              };
             }
             let context;
             try {

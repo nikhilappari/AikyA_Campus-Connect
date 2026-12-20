@@ -28,7 +28,7 @@ async function seed() {
     {
       name: "Computer Science & Engineering",
       code: "CSE",
-      block: "Bill Gates Bhavan",
+      block: "James Watt Bhavan",
       floor: "1st Floor",
       hod: "Dr. Tirukoti Sudha Rani",
       labs: [
@@ -93,7 +93,7 @@ async function seed() {
     {
       name: "Mechanical Engineering",
       code: "ME",
-      block: "K.L. Rao Bhavan",
+      block: "Bill Gates Bhavan",
       floor: "Ground Floor",
       hod: "Dr. G. Sanjeev Rao",
       labs: ["Thermal Engineering Lab", "CAD/CAM Lab", "Fluid Mechanics Lab", "Workshop"],
@@ -103,7 +103,7 @@ async function seed() {
     {
       name: "Civil Engineering",
       code: "CE",
-      block: "C.V. Raman Bhavan",
+      block: "KL Rao Bhavan",
       floor: "2nd Floor",
       hod: "Dr. P. N. V. L. Prasad",
       labs: ["Concrete Tech Lab", "Surveying Lab", "Geotech Lab", "Environmental Lab"],
@@ -113,7 +113,7 @@ async function seed() {
     {
       name: "Mining Engineering",
       code: "MIN",
-      block: "Cotton Bhavan",
+      block: "KL Rao Bhavan",
       floor: "Ground Floor",
       hod: "Dr. B. Ravi Kumar",
       labs: ["Mine Surveying Lab", "Mining Machinery Lab", "Rock Mechanics Lab"],
@@ -123,7 +123,7 @@ async function seed() {
     {
       name: "Petroleum Technology",
       code: "PET",
-      block: "Ratan Tata Bhavan",
+      block: "KL Rao Bhavan",
       floor: "1st Floor",
       hod: "Dr. M. V. Rao",
       labs: ["Drilling Fluids Lab", "Petroleum Reservoir Lab", "Production Operations Lab"],
@@ -133,7 +133,7 @@ async function seed() {
     {
       name: "Agricultural Engineering",
       code: "AG",
-      block: "Cotton Bhavan",
+      block: "Ratan Tata Bhavan",
       floor: "1st Floor",
       hod: "Dr. Bellum Ramamohan Reddy",
       labs: ["Soil Science Lab", "Farm Machinery Lab", "Irrigation Engineering Lab"],
@@ -153,7 +153,7 @@ async function seed() {
     {
       name: "Computer Applications (MCA)",
       code: "MCA",
-      block: "Aditya Degree & PG College",
+      block: "KL Rao Bhavan",
       floor: "Ground Floor",
       hod: "Dr. M. Venkateswara Rajesh",
       labs: ["Programming Lab", "Placement Practice Lab"],
@@ -183,7 +183,7 @@ async function seed() {
     {
       name: "School of Pharmacy",
       code: "PHA",
-      block: "Aditya Pharmacy College",
+      block: "Ramanujan Bhavan",
       floor: "Ground Floor",
       hod: "Dr. D. Sathis Kumar",
       labs: ["Pharmaceutical Chemistry Lab", "Pharmacognosy Lab", "Pharmacology Lab"],

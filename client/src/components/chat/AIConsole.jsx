@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Sparkles, Send, Mic, Paperclip, ArrowRight, RotateCcw, Building2, BookOpen, CalendarDays, Bus } from "lucide-react";
 import { useCampusChat } from "../../lib/useCampusChat.js";
 import ChatEvidence, { evidenceCard } from "./ChatEvidence.jsx";
+import ServiceCard from "./ServiceCard.jsx";
 import { default as ResultCard } from "./resultCards.jsx";
 import AIOrb from "./AIOrb.jsx";
 import chatbotLogo from "../../assets/chatbot-logo.png";
@@ -60,6 +61,11 @@ export default function AIConsole({ data }) {
     const target = poi?._id || poi?.block || poi?.name;
     navigate(target ? `/map?route=${encodeURIComponent(String(target))}` : "/map");
   };
+  const goToServiceMap = (dest) =>
+    navigate(
+      dest?.navigationPath ||
+        (dest?.poiId ? `/map?route=${encodeURIComponent(dest.poiId)}` : "/map"),
+    );
   const goToInfo = (poi) =>
     navigate(poi?.type === "shop" ? "/canteen" : "/map");
 
@@ -157,6 +163,14 @@ export default function AIConsole({ data }) {
                       </span>
                       <div className="msg-ai-content">
                         <div className="msg msg-ai">{m.text}</div>
+                        {m.service && (
+                          <ServiceCard
+                            message={m}
+                            onStartNavigation={goToServiceMap}
+                            onQuickReply={send}
+                            loading={loading}
+                          />
+                        )}
                         <ChatEvidence
                           message={m}
                           onRetry={send}

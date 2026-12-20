@@ -84,3 +84,81 @@ test("starting a new chat cancels an in-progress request and clears stale follow
   finish({ answer: "Stale answer", status: "answered", sources: [] });
   await waitFor(() => expect(screen.queryByText("Stale answer")).toBeNull());
 });
+
+test("renders service card with Start Navigation linking to /map?route=<poiId>", async () => {
+  api.sendChatMessage.mockResolvedValueOnce({
+    answer: "For college fee payments, visit the Fee Room on the Ground Floor of Cotton Bhavan.",
+    status: "planned",
+    service: "FEE_PAYMENT",
+    serviceName: "College Fee Payment",
+    steps: [],
+    destination: {
+      building: "Cotton Bhavan",
+      floor: "Ground Floor",
+      room: "Fee Room",
+      poiId: "6b26789aad8b9df7d79e5b75",
+      navigationAvailable: true,
+      navigationPath: "/map?route=6b26789aad8b9df7d79e5b75",
+      buildingLevelOnly: true,
+    },
+    sources: [],
+    notices: [],
+  });
+  mount();
+  fireEvent.change(screen.getByRole("textbox", { name: "Ask AIKYA AI" }), {
+    target: { value: "I want to pay my college fees." },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+  await screen.findByText("College Fee Payment");
+  expect(screen.getAllByText(/Cotton Bhavan/).length).toBeGreaterThan(0);
+  expect(screen.getAllByText(/Fee Room/).length).toBeGreaterThan(0);
+  expect(screen.getByRole("button", { name: "Start Navigation" })).toBeTruthy();
+});
+
+test("preserves multi-step ID card context for HOD signature confirmation and clears on New chat", async () => {
+  api.sendChatMessage.mockResolvedValueOnce({
+    answer: "First obtain your HOD's signature.",
+    status: "planned",
+    service: "STUDENT_ID_CARD",
+    serviceName: "Student ID Card Application",
+    awaitingStep: "HOD_SIGNATURE",
+    steps: [
+      { stepNumber: 1, title: "Obtain HOD Signature", description: "Get signature from HOD." },
+      { stepNumber: 2, title: "Visit Transport Department Room", description: "Visveswaraya Bhavan, Ground Floor." },
+    ],
+    destination: null,
+    sources: [],
+    notices: [],
+  });
+  api.sendChatMessage.mockResolvedValueOnce({
+    answer: "Great! Visit Transport Department Room.",
+    status: "planned",
+    service: "STUDENT_ID_CARD",
+    serviceName: "Student ID Card Application",
+    awaitingStep: null,
+    steps: [],
+    destination: {
+      building: "Visveswaraya Bhavan",
+      floor: "Ground Floor",
+      room: "Transport Department Room",
+      poiId: "6b26789aad8b9df7d79e5b76",
+      navigationAvailable: true,
+      navigationPath: "/map?route=6b26789aad8b9df7d79e5b76",
+      buildingLevelOnly: true,
+    },
+    sources: [],
+    notices: [],
+  });
+  mount();
+  fireEvent.change(screen.getByRole("textbox", { name: "Ask AIKYA AI" }), {
+    target: { value: "I need a new ID card." },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+  const yesBtn = await screen.findByRole("button", { name: "Yes, I have my HOD signature" });
+  fireEvent.click(yesBtn);
+  await screen.findByRole("button", { name: "Start Navigation" });
+  expect(api.sendChatMessage.mock.calls[1][3]).toEqual({
+    activeService: "STUDENT_ID_CARD",
+    awaitingStep: "HOD_SIGNATURE",
+  });
+});

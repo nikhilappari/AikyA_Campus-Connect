@@ -88,7 +88,7 @@ function createApp({ models = {}, audit, services = {}, limits = {} } = {}) {
   app.use("/api/poi", makeCrudRouter(database.PointOfInterest, auditor, database));
   app.use("/api/buses", makeCrudRouter(database.BusRoute, auditor, database));
   app.use("/api/events", makeCrudRouter(database.Event, auditor, database));
-  app.use("/api/chat", createChatRouter({ QueryLog: database.QueryLog, retrieveCampusContext: createCampusDataService({ models: database }).retrieveCampusContext, ...services, limiter: pass }));
+  app.use("/api/chat", createChatRouter({ QueryLog: database.QueryLog, PointOfInterest: database.PointOfInterest, retrieveCampusContext: createCampusDataService({ models: database }).retrieveCampusContext, ...services, limiter: pass }));
   const tracking = createTrackingService({ models: database, transaction: work => mongoose.connection.transaction(work), ...services.tracking });
   app.use("/api/auth", createAuthRouter(database.Faculty, pass, database.ShopOwner, principal => { tracking.requireEnabled(); return tracking.activeDevice(principal); }, database.Student, database.Hod));
   app.locals.busTracking = tracking;

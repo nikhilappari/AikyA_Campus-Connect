@@ -7,7 +7,8 @@ export function useCampusChat(initial = []) {
   const request = useRef(null),
     mounted = useRef(true),
     busy = useRef(false),
-    previousSource = useRef(null);
+    previousSource = useRef(null),
+    serviceContext = useRef(null);
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -38,6 +39,8 @@ export function useCampusChat(initial = []) {
         : text;
       const requestText = message.length <= 1000 ? message : text;
       previousSource.current = null;
+      const activeServiceContext = serviceContext.current;
+      serviceContext.current = null;
       busy.current = true;
       setLoading(true);
       setMessages((previous) => [...previous, { role: "user", text }]);
@@ -49,8 +52,17 @@ export function useCampusChat(initial = []) {
           requestText,
           true,
           controller.signal,
+          activeServiceContext || undefined,
         );
         if (!mounted.current || request.current !== controller) return;
+        if (result.service) {
+          serviceContext.current = {
+            activeService: result.service,
+            ...(result.awaitingStep ? { awaitingStep: result.awaitingStep } : {}),
+          };
+        } else if (result.status === "answered") {
+          serviceContext.current = null;
+        }
         if (result.status === "answered" && result.sources?.length === 1)
           previousSource.current = result.sources[0];
         if (mounted.current)
@@ -64,6 +76,13 @@ export function useCampusChat(initial = []) {
               notices: result.notices || [],
               sources: result.sources || [],
               plan: result.plan || null,
+              service: result.service || null,
+              serviceName: result.serviceName || null,
+              steps: result.steps || [],
+              destination: result.destination || null,
+              awaitingStep: result.awaitingStep || null,
+              followUpPrompt: result.followUpPrompt || null,
+              clarificationOptions: result.clarificationOptions || [],
               retryable: result.retryable,
               question: requestText,
               escalated: result.escalated,
@@ -103,6 +122,7 @@ export function useCampusChat(initial = []) {
     request.current?.abort();
     request.current = null;
     previousSource.current = null;
+    serviceContext.current = null;
     busy.current = false;
     setLoading(false);
     setMessages(initialRef.current);
