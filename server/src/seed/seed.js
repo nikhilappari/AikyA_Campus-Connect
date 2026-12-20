@@ -28,7 +28,7 @@ async function seed() {
     {
       name: "Computer Science & Engineering",
       code: "CSE",
-      block: "Ramanujan Bhavan",
+      block: "Bill Gates Bhavan",
       floor: "1st Floor",
       hod: "Dr. Tirukoti Sudha Rani",
       labs: [
@@ -53,7 +53,7 @@ async function seed() {
     {
       name: "Artificial Intelligence & Machine Learning",
       code: "AIML",
-      block: "James Watt Bhavan",
+      block: "Bhaskara Bhavan",
       floor: "Ground Floor",
       hod: "Dr. Kovvuri N Bhargavi",
       labs: ["AI Lab", "Machine Learning Lab", "Deep Learning Lab"],
@@ -63,7 +63,7 @@ async function seed() {
     {
       name: "Artificial Intelligence & Data Science",
       code: "AI&DS",
-      block: "James Watt Bhavan",
+      block: "Bill Gates Bhavan",
       floor: "1st Floor",
       hod: "Dr. K. Sridevi",
       labs: ["Data Science Lab", "Big Data Analytics Lab", "AI & Robotics Lab"],
@@ -73,7 +73,7 @@ async function seed() {
     {
       name: "Electronics & Communication Engineering",
       code: "ECE",
-      block: "Visvesvaraya Bhavan",
+      block: "Cotton Bhavan",
       floor: "Ground Floor",
       hod: "Dr. A Vanathi",
       labs: ["VLSI Design Lab", "Embedded Systems Lab", "Signals & Systems Lab", "RF & Microwave Lab"],
@@ -83,7 +83,7 @@ async function seed() {
     {
       name: "Electrical & Electronics Engineering",
       code: "EEE",
-      block: "C.V. Raman Bhavan",
+      block: "K.L. Rao Bhavan",
       floor: "1st Floor",
       hod: "Dr. S. H. V. S. Prasad",
       labs: ["Electrical Machines Lab", "Power Systems Lab", "Control Systems Lab"],
@@ -93,7 +93,7 @@ async function seed() {
     {
       name: "Mechanical Engineering",
       code: "ME",
-      block: "C.V. Raman Bhavan",
+      block: "K.L. Rao Bhavan",
       floor: "Ground Floor",
       hod: "Dr. G. Sanjeev Rao",
       labs: ["Thermal Engineering Lab", "CAD/CAM Lab", "Fluid Mechanics Lab", "Workshop"],

@@ -118,9 +118,6 @@ export default function Navbar({ onMenuClick }) {
           {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
         </button>
         <ProfileChip />
-        <button className="btn btn-primary" onClick={() => navigate(pathname === "/map" ? "/" : "/map")}>
-          {pathname === "/map" ? "Home" : "Explore Map"}
-        </button>
       </div>
     </header>
   );

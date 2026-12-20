@@ -63,6 +63,7 @@ export function useCampusChat(initial = []) {
               providerStatus: result.providerStatus,
               notices: result.notices || [],
               sources: result.sources || [],
+              plan: result.plan || null,
               retryable: result.retryable,
               question: requestText,
               escalated: result.escalated,

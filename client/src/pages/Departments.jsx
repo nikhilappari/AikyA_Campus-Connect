@@ -7,10 +7,19 @@ import { PageHeader, EmptyState, SkeletonGrid } from "../components/common/ui.js
 import DataStatus from "../components/data/DataStatus.jsx";
 import { mapLink, findBuilding, isVerified } from "../lib/campusInfo.js";
 
+const PRIORITY_CODES = ["AIML", "CSE", "AI&DS", "ECE", "EEE", "ME"];
+
 export default function Departments() {
   const { data, loading, error, refresh } = useUniverse(["departments", "pois"]);
   const navigate = useNavigate();
-  const departments = data.departments || [];
+  const departments = [...(data.departments || [])].sort((a, b) => {
+    const ai = PRIORITY_CODES.indexOf(a.code);
+    const bi = PRIORITY_CODES.indexOf(b.code);
+    if (ai !== -1 && bi !== -1) return ai - bi;
+    if (ai !== -1) return -1;
+    if (bi !== -1) return 1;
+    return 0;
+  });
 
   return (
     <div>
